@@ -90,6 +90,8 @@ export function DonateForm({
   locationName,
   presets,
   source = 'pay-at-table',
+  campaign,
+  returnTo,
   copy = DEFAULT_PAY_COPY.form,
 }: {
   // Location is only set for the pay-at-table flow; omitted for /donate.
@@ -97,6 +99,11 @@ export function DonateForm({
   locationName?: string
   presets: Preset[]
   source?: 'pay-at-table' | 'donation'
+  // Appeal this gift belongs to (Stripe metadata `campaign`, for reporting).
+  campaign?: string
+  // Where the thank-you page should offer to send the donor back to (e.g. the
+  // Christmas tree their gift just added a plate to).
+  returnTo?: { path: string; label: string }
   copy?: FormCopy
 }) {
   const { minAmount, maxAmount } = copy
@@ -184,6 +191,8 @@ export function DonateForm({
           source,
           ...(locationSlug ? { locationSlug } : {}),
           ...(locationName ? { locationName } : {}),
+          ...(campaign ? { campaign } : {}),
+          ...(returnTo ? { returnPath: returnTo.path, returnLabel: returnTo.label } : {}),
           email: email.trim() || undefined,
         }),
       })

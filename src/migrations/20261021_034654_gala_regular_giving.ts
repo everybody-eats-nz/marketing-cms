@@ -1,5 +1,6 @@
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
+import { pagesSchemaReady } from '../lib/migration-content'
 
 // The regular-giving-at-the-Gala page, created here (not by a seed script) so it
 // appears on deploy: scripts/ is excluded from the production image, and the
@@ -329,6 +330,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_gala_noir_give_once_path_idx" ON "_pages_v_blocks_gala_noir_give_once" USING btree ("_path");
   CREATE INDEX "_pages_v_blocks_gala_noir_give_once_image_idx" ON "_pages_v_blocks_gala_noir_give_once" USING btree ("image_id");`)
 
+  // On a fresh database, blocks added after this migration have no tables yet,
+  // so the local API can't run (see pagesSchemaReady). Skip the page then.
+  if (!(await pagesSchemaReady({ db, payload }))) return
+
   // Never touch an existing page: an editor may have created or customised it.
   const existing = await payload.find({
     collection: 'pages',
@@ -358,12 +363,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
-  // The page's layout lives in the tables dropped below, so it can't outlive them.
-  await payload.delete({
-    collection: 'pages',
-    where: { slug: { equals: GALA_GIVING_SLUG } },
-    req,
-  })
+  // The page's layout lives in the tables dropped below, so it can't outlive
+  // them. (Skipped if the schema can't serve the local API; see above.)
+  if (await pagesSchemaReady({ db, payload })) {
+    await payload.delete({
+      collection: 'pages',
+      where: { slug: { equals: GALA_GIVING_SLUG } },
+      req,
+    })
+  }
 
   await db.execute(sql`
    DROP TABLE "pages_blocks_gala_noir_giving_hero" CASCADE;

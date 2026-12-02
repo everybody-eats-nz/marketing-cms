@@ -4,6 +4,7 @@ import { cafeClosure } from '@/lib/cafe-closures'
 import { fetchLiveImpactStats } from '@/lib/impact-stats'
 import { fetchImpactStory, MOCK_IMPACT_STORY } from '@/lib/impact-story'
 import { getPayCopy } from '@/lib/pay-copy.server'
+import { findPlateTreeBlock, getPlateTreeLive, windowFromBlock } from '@/lib/plate-tree.server'
 import { RenderBlocks } from './render-blocks'
 import { PageLivePreview } from './page-live-preview'
 
@@ -42,11 +43,13 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
   const needCafeClosures = isDraft || types.has('toastHero') || types.has('hopperHero')
   const needSettings =
     isDraft || types.has('stats') || types.has('donateHero') || needCafeClosures
-  const needPayCopy = isDraft || types.has('donateHero')
+  const needPayCopy = isDraft || types.has('donateHero') || types.has('campaignGive')
+  // The Christmas plate tree reads its live totals from Stripe (memoised).
+  const plateTreeWindow = windowFromBlock(findPlateTreeBlock(layout))
   const needImpactStory = isDraft || types.has('impactLanding')
 
   const payload = await getPayloadClient()
-  const [settings, payCopy, liveStats, impactStory, locations, events, journal, team, faqs, partners] =
+  const [settings, payCopy, liveStats, impactStory, locations, events, journal, team, faqs, partners, plateTreeLive] =
     await Promise.all([
     needSettings
       ? payload.findGlobal({ slug: 'site-settings' }).catch(() => null)
@@ -133,6 +136,7 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
     needPartners
       ? payload.find({ collection: 'partners', limit: 300, sort: 'displayOrder', depth: 1 })
       : Promise.resolve({ docs: [] as any[] }),
+    plateTreeWindow ? getPlateTreeLive(plateTreeWindow) : Promise.resolve(null),
   ])
 
   const extras = {
@@ -148,6 +152,7 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
     defaultDonateUrl: (settings as any)?.donateUrl,
     charityNumber: (settings as any)?.charityNumber,
     donateFormCopy: payCopy?.form,
+    plateTree: { pageSlug: page.slug as string | undefined, live: plateTreeLive },
     cafeClosures: needCafeClosures
       ? { toast: cafeClosure(settings, 'toast'), hopper: cafeClosure(settings, 'hopper') }
       : undefined,
