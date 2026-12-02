@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrSignedIn } from '../access/published-or-signed-in'
 import { seoField } from '../fields/seo'
 import { slugField } from '../fields/slug'
 
@@ -10,7 +11,7 @@ export const JournalPosts: CollectionConfig = {
     defaultColumns: ['title', 'category', 'publishedAt', 'updatedAt'],
     listSearchableFields: ['title', 'summary'],
   },
-  access: { read: () => true },
+  access: { read: publishedOrSignedIn },
   versions: { drafts: true },
   fields: [
     { name: 'title', type: 'text', required: true },

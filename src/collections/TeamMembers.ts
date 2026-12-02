@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrSignedIn } from '../access/published-or-signed-in'
 import { slugField } from '../fields/slug'
 
 export const TeamMembers: CollectionConfig = {
@@ -8,7 +9,7 @@ export const TeamMembers: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'jobTitle', 'staffType', 'updatedAt'],
   },
-  access: { read: () => true },
+  access: { read: publishedOrSignedIn },
   versions: { drafts: true },
   fields: [
     { name: 'name', type: 'text', required: true },

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrSignedIn } from '../access/published-or-signed-in'
 import { closuresField } from '../fields/closures'
 import { seoField } from '../fields/seo'
 import { slugField } from '../fields/slug'
@@ -10,7 +11,7 @@ export const Locations: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'city', 'openStatus', 'updatedAt'],
   },
-  access: { read: () => true },
+  access: { read: publishedOrSignedIn },
   versions: { drafts: true },
   fields: [
     { name: 'name', type: 'text', required: true },
