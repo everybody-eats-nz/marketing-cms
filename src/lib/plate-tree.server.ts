@@ -42,6 +42,11 @@ export type PlateTreeWindow = {
    * count (normalised URLs). Null counts every new subscription.
    */
   monthlyLinks: string[] | null
+  /**
+   * When set, only one-off gifts tagged with this campaign (metadata.campaign)
+   * count; '' counts none. Null counts every online donation.
+   */
+  oneOffTag: string | null
 }
 
 type CacheEntry = {
@@ -123,16 +128,23 @@ async function readFromStripe(
   const sumOneOff = async () => {
     let cents = 0
     let seen = 0
+    if (win.oneOffTag === '') return 0
+    // The tag is validated as [a-z0-9-] (see windowFromLayout), so it's safe
+    // to put inside the search query's quotes.
+    const tagFilter = win.oneOffTag ? ` AND metadata['campaign']:'${win.oneOffTag}'` : ''
     // Search filters by metadata server-side, so pay-at-table volume never
     // gets paged through. (Search is eventually consistent — a gift can take
     // up to a minute to appear, which is fine for a tree that polls.)
     await stripe.paymentIntents
       .search({
-        query: `status:'succeeded' AND metadata['source']:'donation' AND created>${start - 1} AND created<${end + 1}`,
+        query: `status:'succeeded' AND metadata['source']:'donation'${tagFilter} AND created>${start - 1} AND created<${end + 1}`,
         limit: 100,
+        // The charge carries amount_refunded, so refunds come off the tree.
+        expand: ['data.latest_charge'],
       })
       .autoPagingEach((intent) => {
-        cents += intent.amount_received || 0
+        const charge = typeof intent.latest_charge === 'object' ? intent.latest_charge : null
+        cents += Math.max(0, (intent.amount_received || 0) - (charge?.amount_refunded || 0))
         return ++seen < MAX_ITEMS
       })
     return cents / 100
@@ -199,7 +211,13 @@ export async function getPlateTreeLive(win: PlateTreeWindow): Promise<PlateTreeL
   const stripe = getStripeClient()
   if (!stripe) return null
 
-  const key = `${win.startsAt}|${win.endsAt ?? ''}|${win.minMonthly}|${win.monthlyLinks ? [...win.monthlyLinks].sort().join(' ') : '*'}`
+  const key = [
+    win.startsAt,
+    win.endsAt ?? '',
+    win.minMonthly,
+    win.monthlyLinks ? [...win.monthlyLinks].sort().join(' ') : '*',
+    win.oneOffTag ?? '*',
+  ].join('|')
   const entry = cache.get(key) ?? { value: null, fetchedAt: 0, inflight: null }
   cache.set(key, entry)
 
@@ -233,6 +251,8 @@ type PlateTreeBlockLike = {
     endsAt?: string | null
     minMonthly?: number | null
     monthlyScope?: 'pageLinks' | 'all' | null
+    oneOffScope?: 'all' | 'campaign' | null
+    tag?: string | null
   } | null
 }
 
@@ -271,24 +291,52 @@ export function windowFromLayout(layout: unknown): PlateTreeWindow | null {
     monthlyLinks = [...urls]
   }
 
+  // Only this page's gifts are tagged, and only when the tag is valid, so a
+  // campaign-only scope with no valid tag honestly counts nothing.
+  const tag = tree.campaign?.tag ?? ''
+  const oneOffTag =
+    tree.campaign?.oneOffScope === 'campaign' ? (/^[a-z0-9-]{1,40}$/.test(tag) ? tag : '') : null
+
   return {
     startsAt,
     endsAt: tree.campaign?.endsAt || null,
     minMonthly: Math.max(0, tree.campaign?.minMonthly ?? 10),
     monthlyLinks,
+    oneOffTag,
   }
 }
 
 /**
  * The campaign window configured on a *published* page's plate tree. Used by
  * the public polling endpoint, so the window can never be chosen by a caller.
- * Memoised alongside the totals, so polling doesn't hit Postgres per request.
+ *
+ * Memoised so polling doesn't hit Postgres per request. The key is the
+ * caller-supplied slug, so the memo is bounded: windows found are kept for
+ * CACHE_MS, unknown slugs only for MISS_CACHE_MS (an unknown slug costs one
+ * page lookup, the same as any 404), expired entries are swept on insert, and
+ * the map never holds more than MAX_PAGE_WINDOWS entries.
  */
-const pageWindows = new Map<string, { win: PlateTreeWindow | null; at: number }>()
+const MISS_CACHE_MS = 5_000
+const MAX_PAGE_WINDOWS = 200
+const pageWindows = new Map<string, { win: PlateTreeWindow | null; expires: number }>()
+
+function rememberWindow(slug: string, win: PlateTreeWindow | null) {
+  const now = Date.now()
+  for (const [key, entry] of pageWindows) {
+    if (entry.expires <= now) pageWindows.delete(key)
+  }
+  // Still full of live entries: drop the oldest (Maps iterate in insert order).
+  while (pageWindows.size >= MAX_PAGE_WINDOWS) {
+    const oldest = pageWindows.keys().next().value
+    if (oldest === undefined) break
+    pageWindows.delete(oldest)
+  }
+  pageWindows.set(slug, { win, expires: now + (win ? CACHE_MS : MISS_CACHE_MS) })
+}
 
 export async function publishedPageWindow(slug: string): Promise<PlateTreeWindow | null> {
   const hit = pageWindows.get(slug)
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.win
+  if (hit && hit.expires > Date.now()) return hit.win
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'pages',
@@ -298,6 +346,6 @@ export async function publishedPageWindow(slug: string): Promise<PlateTreeWindow
     select: { layout: true },
   })
   const win = windowFromLayout(docs[0]?.layout)
-  pageWindows.set(slug, { win, at: Date.now() })
+  rememberWindow(slug, win)
   return win
 }

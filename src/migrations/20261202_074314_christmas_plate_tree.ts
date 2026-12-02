@@ -54,6 +54,7 @@ const CHRISTMAS_BLOCKS = [
       minMonthly: 10,
       countMonthly: true,
       monthlyScope: 'pageLinks',
+      oneOffScope: 'all',
       tag: 'christmas-2026',
     },
     heading: 'Help us build a Christmas tree out of *dinner plates*',
@@ -95,8 +96,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_pages_blocks_plate_tree_campaign_goal" AS ENUM('55', '78', '105', '120', '136', '171', '210', '253', '300', '406', '500');
   CREATE TYPE "public"."enum_pages_blocks_plate_tree_campaign_monthly_scope" AS ENUM('pageLinks', 'all');
+  CREATE TYPE "public"."enum_pages_blocks_plate_tree_campaign_one_off_scope" AS ENUM('all', 'campaign');
   CREATE TYPE "public"."enum__pages_v_blocks_plate_tree_campaign_goal" AS ENUM('55', '78', '105', '120', '136', '171', '210', '253', '300', '406', '500');
   CREATE TYPE "public"."enum__pages_v_blocks_plate_tree_campaign_monthly_scope" AS ENUM('pageLinks', 'all');
+  CREATE TYPE "public"."enum__pages_v_blocks_plate_tree_campaign_one_off_scope" AS ENUM('all', 'campaign');
   CREATE TABLE "pages_blocks_plate_tree" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -110,6 +113,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"campaign_min_monthly" numeric DEFAULT 10,
   	"campaign_count_monthly" boolean DEFAULT true,
   	"campaign_monthly_scope" "enum_pages_blocks_plate_tree_campaign_monthly_scope" DEFAULT 'pageLinks',
+  	"campaign_one_off_scope" "enum_pages_blocks_plate_tree_campaign_one_off_scope" DEFAULT 'all',
   	"campaign_tag" varchar DEFAULT 'christmas-2026',
   	"heading" varchar DEFAULT 'Help us build a Christmas tree out of *dinner plates*',
   	"intro" varchar DEFAULT 'Our restaurants serve a three-course dinner to anyone who walks in, whatever they can pay. This Christmas, every new monthly gift and every $100 given once adds a plate to our tree. Fill it, and the star lights up.',
@@ -171,6 +175,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"campaign_min_monthly" numeric DEFAULT 10,
   	"campaign_count_monthly" boolean DEFAULT true,
   	"campaign_monthly_scope" "enum__pages_v_blocks_plate_tree_campaign_monthly_scope" DEFAULT 'pageLinks',
+  	"campaign_one_off_scope" "enum__pages_v_blocks_plate_tree_campaign_one_off_scope" DEFAULT 'all',
   	"campaign_tag" varchar DEFAULT 'christmas-2026',
   	"heading" varchar DEFAULT 'Help us build a Christmas tree out of *dinner plates*',
   	"intro" varchar DEFAULT 'Our restaurants serve a three-course dinner to anyone who walks in, whatever they can pay. This Christmas, every new monthly gift and every $100 given once adds a plate to our tree. Fill it, and the star lights up.',
@@ -306,6 +311,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "_pages_v_blocks_campaign_give" CASCADE;
   DROP TYPE "public"."enum_pages_blocks_plate_tree_campaign_goal";
   DROP TYPE "public"."enum_pages_blocks_plate_tree_campaign_monthly_scope";
+  DROP TYPE "public"."enum_pages_blocks_plate_tree_campaign_one_off_scope";
   DROP TYPE "public"."enum__pages_v_blocks_plate_tree_campaign_goal";
-  DROP TYPE "public"."enum__pages_v_blocks_plate_tree_campaign_monthly_scope";`)
+  DROP TYPE "public"."enum__pages_v_blocks_plate_tree_campaign_monthly_scope";
+  DROP TYPE "public"."enum__pages_v_blocks_plate_tree_campaign_one_off_scope";`)
 }

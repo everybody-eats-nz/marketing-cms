@@ -36,6 +36,7 @@ export const CHRISTMAS_DEFAULTS = {
       minMonthly: 10,
       countMonthly: true,
       monthlyScope: 'pageLinks' as const,
+      oneOffScope: 'all' as const,
       offlineAmount: 0,
       tag: 'christmas-2026',
     },
@@ -78,7 +79,7 @@ export const PlateTree: Block = {
       admin: {
         initCollapsed: false,
         description:
-          'The plate count is read live from Stripe: new monthly gifts set up between the start and end, plus one-off online donations in the same window (the /donate page and this page). Pay-at-table koha is not counted.',
+          'The total and plates are read live from Stripe for gifts made between the start and end: new monthly gifts and one-off online donations (refunds taken off), scoped by the two "count" settings below. Pay-at-table koha is never counted.',
       },
       fields: [
         {
@@ -193,12 +194,26 @@ export const PlateTree: Block = {
               },
             },
             {
+              name: 'oneOffScope',
+              type: 'select',
+              required: true,
+              defaultValue: D.plateTree.campaign.oneOffScope,
+              options: [
+                { label: 'Every online donation (this page and /donate)', value: 'all' },
+                { label: 'Only gifts made on this page (campaign tag)', value: 'campaign' },
+              ],
+              admin: {
+                description:
+                  'Which one-off gifts count. "Every online donation" includes people who give through the main /donate page during the campaign.',
+              },
+            },
+            {
               name: 'tag',
               type: 'text',
               defaultValue: D.plateTree.campaign.tag,
               admin: {
                 description:
-                  'Added to one-off gifts made on this page (Stripe metadata "campaign") so they can be filtered in Stripe reports. Lowercase letters, numbers and dashes.',
+                  'Added to one-off gifts made on this page (Stripe metadata "campaign") so they can be filtered in Stripe reports. Only limits the total when one-off gifts are set to "Only gifts made on this page". Lowercase letters, numbers and dashes.',
               },
               validate: (value: unknown) =>
                 !value || /^[a-z0-9-]{1,40}$/.test(String(value))

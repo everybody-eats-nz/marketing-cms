@@ -1636,7 +1636,11 @@ export interface Page {
                */
               monthlyScope?: ('pageLinks' | 'all') | null;
               /**
-               * Added to one-off gifts made on this page (Stripe metadata "campaign") so they can be filtered in Stripe reports. Lowercase letters, numbers and dashes.
+               * Which one-off gifts count. "Every online donation" includes people who give through the main /donate page during the campaign.
+               */
+              oneOffScope: 'all' | 'campaign';
+              /**
+               * Added to one-off gifts made on this page (Stripe metadata "campaign") so they can be filtered in Stripe reports. Only limits the total when one-off gifts are set to "Only gifts made on this page". Lowercase letters, numbers and dashes.
                */
               tag?: string | null;
             };
@@ -3561,6 +3565,7 @@ export interface PagesSelect<T extends boolean = true> {
                     minMonthly?: T;
                     countMonthly?: T;
                     monthlyScope?: T;
+                    oneOffScope?: T;
                     tag?: T;
                   };
               heading?: T;
