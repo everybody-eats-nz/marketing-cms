@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrSignedIn } from '../access/published-or-signed-in'
 import { seoField } from '../fields/seo'
 import { slugField, slugify } from '../fields/slug'
 import { Hero } from '../blocks/Hero'
@@ -62,7 +63,7 @@ export const Pages: CollectionConfig = {
     },
   },
   access: {
-    read: () => true,
+    read: publishedOrSignedIn,
   },
   hooks: {
     // Stamp the acting admin user on every save so each version records who did
