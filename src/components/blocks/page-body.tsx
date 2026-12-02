@@ -4,7 +4,7 @@ import { cafeClosure } from '@/lib/cafe-closures'
 import { fetchLiveImpactStats } from '@/lib/impact-stats'
 import { fetchImpactStory, MOCK_IMPACT_STORY } from '@/lib/impact-story'
 import { getPayCopy } from '@/lib/pay-copy.server'
-import { findPlateTreeBlock, getPlateTreeLive, windowFromBlock } from '@/lib/plate-tree.server'
+import { getPlateTreeLive, windowFromLayout } from '@/lib/plate-tree.server'
 import { RenderBlocks } from './render-blocks'
 import { PageLivePreview } from './page-live-preview'
 
@@ -45,7 +45,7 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
     isDraft || types.has('stats') || types.has('donateHero') || needCafeClosures
   const needPayCopy = isDraft || types.has('donateHero') || types.has('campaignGive')
   // The Christmas plate tree reads its live totals from Stripe (memoised).
-  const plateTreeWindow = windowFromBlock(findPlateTreeBlock(layout))
+  const plateTreeWindow = windowFromLayout(layout)
   const needImpactStory = isDraft || types.has('impactLanding')
 
   const payload = await getPayloadClient()

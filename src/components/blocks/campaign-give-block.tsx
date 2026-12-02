@@ -123,7 +123,12 @@ export function CampaignGiveBlock({ block, formCopy, campaignTag, pageSlug }: Pr
                 presets={amounts}
                 copy={formCopy}
                 campaign={campaignTag || undefined}
-                returnTo={pageSlug ? { path: `/${pageSlug}`, label: RETURN_LABEL } : undefined}
+                returnTo={
+                  pageSlug
+                    ? // The `home` page is served at `/`, not `/home`.
+                      { path: pageSlug === 'home' ? '/' : `/${pageSlug}`, label: RETURN_LABEL }
+                    : undefined
+                }
               />
             </div>
           </div>

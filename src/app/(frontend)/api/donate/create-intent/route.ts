@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   const campaignTag =
     typeof campaign === 'string' && /^[a-z0-9-]{1,40}$/.test(campaign) ? campaign : ''
   const backPath =
-    typeof returnPath === 'string' && /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(returnPath) &&
+    typeof returnPath === 'string' && /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/.test(returnPath) &&
     returnPath.length <= 120
       ? returnPath
       : ''

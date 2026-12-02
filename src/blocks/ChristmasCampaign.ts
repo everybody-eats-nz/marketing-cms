@@ -35,6 +35,7 @@ export const CHRISTMAS_DEFAULTS = {
       plateValue: 100,
       minMonthly: 10,
       countMonthly: true,
+      monthlyScope: 'pageLinks' as const,
       offlineAmount: 0,
       tag: 'christmas-2026',
     },
@@ -175,6 +176,21 @@ export const PlateTree: Block = {
                   admin: { width: '33%' },
                 },
               ],
+            },
+            {
+              name: 'monthlyScope',
+              type: 'select',
+              required: true,
+              defaultValue: D.plateTree.campaign.monthlyScope,
+              options: [
+                { label: 'Only gifts through this page’s monthly Payment Links', value: 'pageLinks' },
+                { label: 'Every new subscription in Stripe', value: 'all' },
+              ],
+              admin: {
+                description:
+                  'Which new monthly gifts count. "This page’s links" matches the prices sold by the Payment Links in the giving section and the main button, so other subscriptions in the Stripe account don’t add plates. Any other page using the same links counts too.',
+                condition: (_, siblingData) => siblingData?.countMonthly !== false,
+              },
             },
             {
               name: 'tag',

@@ -31,7 +31,8 @@ type PaymentSummary = {
   returnTo?: { path: string; label: string }
 }
 
-const RETURN_PATH = /^\/[a-z0-9-]+(\/[a-z0-9-]+)*$/
+// A same-site path: `/` (the home page) or `/slug[/slug…]`.
+const RETURN_PATH = /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/
 
 // Confirm the payment server-side so the page never claims success for a
 // payment that didn't actually go through. Any failure falls back to a generic

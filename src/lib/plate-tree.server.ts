@@ -2,6 +2,7 @@ import type Stripe from 'stripe'
 import { getStripeClient } from '@/lib/stripe'
 import { getPayloadClient } from '@/lib/payload'
 import type { PlateTreeLive } from '@/lib/plate-tree'
+import { CHRISTMAS_DEFAULTS } from '@/blocks/ChristmasCampaign'
 
 // Live giving totals for the Christmas plate tree, read straight from Stripe
 // (the source of truth for money) rather than the Donations ledger, which only
@@ -10,7 +11,10 @@ import type { PlateTreeLive } from '@/lib/plate-tree'
 //   - Monthly gifts are Stripe Payment Links → subscriptions. We count new
 //     subscriptions created inside the campaign window whose monthly amount is
 //     at or above the minimum, and that are still live (a gift cancelled before
-//     its first payment, or later, drops back off the tree).
+//     its first payment, or later, drops back off the tree). By default only
+//     subscriptions to the prices sold by the monthly Payment Links on the
+//     campaign page count, so unrelated subscriptions in the account don't
+//     inflate the tree; the block can widen this to every new subscription.
 //   - One-off gifts are PaymentIntents from the on-site donate form
 //     (metadata.source = 'donation' — the /donate page and the campaign page
 //     both use it). Pay-at-table koha for a meal is NOT counted.
@@ -25,12 +29,19 @@ const CACHE_MS = 30_000
 // Hard stop on pagination so a misconfigured window can't loop for minutes.
 const MAX_ITEMS = 10_000
 const LIVE_SUBSCRIPTION_STATUSES = new Set(['active', 'trialing', 'past_due'])
+// Payment Link → price lookups change only when someone edits links in Stripe.
+const LINK_PRICES_CACHE_MS = 5 * 60_000
 
 export type PlateTreeWindow = {
   startsAt: string
   endsAt?: string | null
   /** Smallest monthly gift (dollars) that earns a plate. */
   minMonthly: number
+  /**
+   * When set, only subscriptions to the prices these Stripe Payment Links sell
+   * count (normalised URLs). Null counts every new subscription.
+   */
+  monthlyLinks: string[] | null
 }
 
 type CacheEntry = {
@@ -88,12 +99,19 @@ async function readFromStripe(
     let count = 0
     let total = 0
     let seen = 0
+    const prices = win.monthlyLinks ? await linkPrices(stripe, win.monthlyLinks) : null
+    if (prices && prices.size === 0) return { count: 0, total: 0 }
     // List (not search) — it's strongly consistent and filters by created.
     await stripe.subscriptions
       .list({ created: { gte: start, lte: end }, status: 'all', limit: 100 })
       .autoPagingEach((sub) => {
         const perMonth = monthlyDollars(sub)
-        if (LIVE_SUBSCRIPTION_STATUSES.has(sub.status) && perMonth + 1e-9 >= win.minMonthly) {
+        const inScope = !prices || sub.items.data.some((item) => prices.has(item.price.id))
+        if (
+          inScope &&
+          LIVE_SUBSCRIPTION_STATUSES.has(sub.status) &&
+          perMonth + 1e-9 >= win.minMonthly
+        ) {
           count++
           total += perMonth
         }
@@ -129,6 +147,50 @@ async function readFromStripe(
   }
 }
 
+/** A Payment Link URL in a comparable form (no query, hash or trailing slash). */
+export function normaliseLinkUrl(url: string): string | null {
+  try {
+    const u = new URL(url.trim())
+    if (u.hostname !== 'buy.stripe.com') return null
+    return `https://buy.stripe.com${u.pathname.replace(/\/+$/, '')}`
+  } catch {
+    return null
+  }
+}
+
+const linkPriceCache = new Map<string, { prices: Set<string>; at: number }>()
+
+/**
+ * The Stripe price ids sold by these Payment Links. Resolved from the links'
+ * own line items, so editors only ever paste the buy.stripe.com URLs.
+ */
+async function linkPrices(stripe: Stripe, urls: string[]): Promise<Set<string>> {
+  const key = [...urls].sort().join(' ')
+  const hit = linkPriceCache.get(key)
+  if (hit && Date.now() - hit.at < LINK_PRICES_CACHE_MS) return hit.prices
+
+  const wanted = new Set(urls)
+  const linkIds: string[] = []
+  let seen = 0
+  // Inactive links included: gifts set up before a link was switched off count.
+  await stripe.paymentLinks.list({ limit: 100 }).autoPagingEach((link) => {
+    const url = normaliseLinkUrl(link.url)
+    if (url && wanted.has(url)) linkIds.push(link.id)
+    return ++seen < MAX_ITEMS
+  })
+  const prices = new Set<string>()
+  for (const id of linkIds) {
+    await stripe.paymentLinks.listLineItems(id, { limit: 100 }).autoPagingEach((item) => {
+      if (item.price?.id) prices.add(item.price.id)
+    })
+  }
+  if (prices.size === 0) {
+    console.warn('[plate-tree] None of the page’s monthly Payment Links matched a Stripe price', urls)
+  }
+  linkPriceCache.set(key, { prices, at: Date.now() })
+  return prices
+}
+
 /**
  * Live totals for a campaign window, or null when Stripe isn't configured (or
  * has never answered). Cheap to call per request — see CACHE_MS above.
@@ -137,7 +199,7 @@ export async function getPlateTreeLive(win: PlateTreeWindow): Promise<PlateTreeL
   const stripe = getStripeClient()
   if (!stripe) return null
 
-  const key = `${win.startsAt}|${win.endsAt ?? ''}|${win.minMonthly}`
+  const key = `${win.startsAt}|${win.endsAt ?? ''}|${win.minMonthly}|${win.monthlyLinks ? [...win.monthlyLinks].sort().join(' ') : '*'}`
   const entry = cache.get(key) ?? { value: null, fetchedAt: 0, inflight: null }
   cache.set(key, entry)
 
@@ -165,26 +227,56 @@ export async function getPlateTreeLive(win: PlateTreeWindow): Promise<PlateTreeL
 
 type PlateTreeBlockLike = {
   blockType?: string
+  primaryCtaUrl?: string | null
   campaign?: {
     startsAt?: string | null
     endsAt?: string | null
     minMonthly?: number | null
+    monthlyScope?: 'pageLinks' | 'all' | null
   } | null
 }
 
-export function windowFromBlock(block: PlateTreeBlockLike | undefined): PlateTreeWindow | null {
-  const startsAt = block?.campaign?.startsAt
-  if (!startsAt) return null
-  return {
-    startsAt,
-    endsAt: block?.campaign?.endsAt || null,
-    minMonthly: Math.max(0, block?.campaign?.minMonthly ?? 10),
-  }
+type CampaignGiveBlockLike = {
+  blockType?: string
+  gifts?: { url?: string | null }[] | null
 }
 
-export function findPlateTreeBlock(layout: unknown): PlateTreeBlockLike | undefined {
-  if (!Array.isArray(layout)) return undefined
-  return layout.find((b: PlateTreeBlockLike) => b?.blockType === 'plateTree')
+/**
+ * The campaign window for a page's plate tree, from its layout. The monthly
+ * Payment Links are the ones the page actually offers: the giving block's
+ * monthly gifts (or their defaults, as the renderer falls back to them) and
+ * the tree's own primary button when it's a Payment Link.
+ */
+export function windowFromLayout(layout: unknown): PlateTreeWindow | null {
+  if (!Array.isArray(layout)) return null
+  const tree = layout.find((b: PlateTreeBlockLike) => b?.blockType === 'plateTree') as
+    | PlateTreeBlockLike
+    | undefined
+  const startsAt = tree?.campaign?.startsAt
+  if (!tree || !startsAt) return null
+
+  let monthlyLinks: string[] | null = null
+  if (tree.campaign?.monthlyScope !== 'all') {
+    const urls = new Set<string>()
+    const add = (url?: string | null) => {
+      const normalised = url ? normaliseLinkUrl(url) : null
+      if (normalised) urls.add(normalised)
+    }
+    add(tree.primaryCtaUrl || CHRISTMAS_DEFAULTS.plateTree.primaryCtaUrl)
+    for (const block of layout as CampaignGiveBlockLike[]) {
+      if (block?.blockType !== 'campaignGive') continue
+      const gifts = block.gifts?.length ? block.gifts : CHRISTMAS_DEFAULTS.campaignGive.gifts
+      for (const gift of gifts) add(gift.url)
+    }
+    monthlyLinks = [...urls]
+  }
+
+  return {
+    startsAt,
+    endsAt: tree.campaign?.endsAt || null,
+    minMonthly: Math.max(0, tree.campaign?.minMonthly ?? 10),
+    monthlyLinks,
+  }
 }
 
 /**
@@ -205,7 +297,7 @@ export async function publishedPageWindow(slug: string): Promise<PlateTreeWindow
     depth: 0,
     select: { layout: true },
   })
-  const win = windowFromBlock(findPlateTreeBlock(docs[0]?.layout))
+  const win = windowFromLayout(docs[0]?.layout)
   pageWindows.set(slug, { win, at: Date.now() })
   return win
 }

@@ -1632,6 +1632,10 @@ export interface Page {
               minMonthly: number;
               countMonthly?: boolean | null;
               /**
+               * Which new monthly gifts count. "This page’s links" matches the prices sold by the Payment Links in the giving section and the main button, so other subscriptions in the Stripe account don’t add plates. Any other page using the same links counts too.
+               */
+              monthlyScope?: ('pageLinks' | 'all') | null;
+              /**
                * Added to one-off gifts made on this page (Stripe metadata "campaign") so they can be filtered in Stripe reports. Lowercase letters, numbers and dashes.
                */
               tag?: string | null;
@@ -3556,6 +3560,7 @@ export interface PagesSelect<T extends boolean = true> {
                     plateValue?: T;
                     minMonthly?: T;
                     countMonthly?: T;
+                    monthlyScope?: T;
                     tag?: T;
                   };
               heading?: T;

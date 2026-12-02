@@ -11453,6 +11453,14 @@
           "notNull": false,
           "default": true
         },
+        "campaign_monthly_scope": {
+          "name": "campaign_monthly_scope",
+          "type": "enum_pages_blocks_plate_tree_campaign_monthly_scope",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'pageLinks'"
+        },
         "campaign_tag": {
           "name": "campaign_tag",
           "type": "varchar",
@@ -24983,6 +24991,14 @@
           "notNull": false,
           "default": true
         },
+        "campaign_monthly_scope": {
+          "name": "campaign_monthly_scope",
+          "type": "enum__pages_v_blocks_plate_tree_campaign_monthly_scope",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'pageLinks'"
+        },
         "campaign_tag": {
           "name": "campaign_tag",
           "type": "varchar",
@@ -35225,6 +35241,14 @@
         "500"
       ]
     },
+    "public.enum_pages_blocks_plate_tree_campaign_monthly_scope": {
+      "name": "enum_pages_blocks_plate_tree_campaign_monthly_scope",
+      "schema": "public",
+      "values": [
+        "pageLinks",
+        "all"
+      ]
+    },
     "public.enum_pages_status": {
       "name": "enum_pages_status",
       "schema": "public",
@@ -35377,6 +35401,14 @@
         "300",
         "406",
         "500"
+      ]
+    },
+    "public.enum__pages_v_blocks_plate_tree_campaign_monthly_scope": {
+      "name": "enum__pages_v_blocks_plate_tree_campaign_monthly_scope",
+      "schema": "public",
+      "values": [
+        "pageLinks",
+        "all"
       ]
     },
     "public.enum__pages_v_version_status": {
@@ -36299,6 +36331,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "3d0800a0-946a-4ffe-8497-735ebfcd32df",
+  "id": "45c11af7-d874-4fdb-9e05-9a848b0cf03c",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
