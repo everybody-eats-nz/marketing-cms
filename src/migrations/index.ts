@@ -40,6 +40,7 @@ import * as migration_20261014_225657_anchor_event_dates_to_nz_timezone from './
 import * as migration_20261019_192056_cafe_closures from './20261019_192056_cafe_closures';
 import * as migration_20261021_034654_gala_regular_giving from './20261021_034654_gala_regular_giving';
 import * as migration_20261123_190126_payload_3_94_long_fk_names from './20261123_190126_payload_3_94_long_fk_names';
+import * as migration_20261202_074314_christmas_plate_tree from './20261202_074314_christmas_plate_tree';
 
 export const migrations = [
   {
@@ -250,6 +251,11 @@ export const migrations = [
   {
     up: migration_20261123_190126_payload_3_94_long_fk_names.up,
     down: migration_20261123_190126_payload_3_94_long_fk_names.down,
-    name: '20261123_190126_payload_3_94_long_fk_names'
+    name: '20261123_190126_payload_3_94_long_fk_names',
+  },
+  {
+    up: migration_20261202_074314_christmas_plate_tree.up,
+    down: migration_20261202_074314_christmas_plate_tree.down,
+    name: '20261202_074314_christmas_plate_tree',
   },
 ];

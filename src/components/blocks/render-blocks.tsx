@@ -42,6 +42,8 @@ import {
   GalaNoirGiveOnceBlock,
 } from './gala-noir-blocks'
 import { ImpactLandingBlock } from './impact-landing-block'
+import { PlateTreeBlock, type PlateTreeExtra } from './plate-tree-block'
+import { CampaignGiveBlock } from './campaign-give-block'
 import { HopperHeroBlock } from './hopper/hopper-hero-block'
 import { HopperStatementBlock } from './hopper/hopper-statement-block'
 import { HopperMenuBlock } from './hopper/hopper-menu-block'
@@ -66,6 +68,8 @@ export type RenderExtras = {
   defaultDonateUrl?: string
   charityNumber?: string
   donateFormCopy?: import('@/lib/pay-copy').FormCopy
+  /** Live Stripe totals + page slug for the Christmas plate tree. */
+  plateTree?: PlateTreeExtra
   /** Each cafe's current or upcoming temporary closure, for its hero block. */
   cafeClosures?: Partial<
     Record<import('@/components/cafe-booking-dialog').CafeBrand, import('@/lib/closures').ActiveClosure | null>
@@ -91,6 +95,7 @@ export function RenderBlocks({
   defaultDonateUrl,
   charityNumber,
   donateFormCopy,
+  plateTree,
   cafeClosures,
   fallbackHeroHeading,
 }: Props) {
@@ -98,6 +103,9 @@ export function RenderBlocks({
   // Lets a block adapt to which sibling sections are on the page (e.g. the
   // gala hero only links to #sponsor / #table when those sections exist).
   const pageBlockTypes = new Set(blocks.map((b) => b.blockType))
+  // The giving block tags its one-off gifts with the tree's campaign.
+  const campaignTag: string | undefined = blocks.find((b) => b.blockType === 'plateTree')
+    ?.campaign?.tag
   return (
     <>
       {blocks.map((block, i) => {
@@ -208,6 +216,18 @@ export function RenderBlocks({
             return <GalaNoirGivingWaysBlock key={key} block={block as any} />
           case 'galaNoirGiveOnce':
             return <GalaNoirGiveOnceBlock key={key} block={block as any} />
+          case 'plateTree':
+            return <PlateTreeBlock key={key} block={block as any} plateTree={plateTree} />
+          case 'campaignGive':
+            return (
+              <CampaignGiveBlock
+                key={key}
+                block={block as any}
+                formCopy={donateFormCopy}
+                campaignTag={campaignTag}
+                pageSlug={plateTree?.pageSlug}
+              />
+            )
           case 'impactLanding':
             return impactStory ? (
               <ImpactLandingBlock

@@ -1,0 +1,51 @@
+/* Christmas plate tree motion. Two moments only:
+   - on first paint, the plates already earned settle onto the tree from the
+     base up (one orchestrated reveal — the page's single delight beat);
+   - after that, a plate only animates when a real gift adds it.
+   Plain CSS so the reveal runs straight from the server-rendered markup,
+   before hydration. The keyframes only ever run on mount, never retrigger. */
+
+.plate-tree .plate-in {
+  /* Animate the inner group; the outer group owns the SVG translate, which a
+     CSS transform on the same element would override. */
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: plate-settle 520ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: var(--plate-delay, 0ms);
+}
+
+@keyframes plate-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The star lights when the goal is reached. */
+.plate-tree .star-lit {
+  transition: opacity 700ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the plates' arrival legible as a gentle fade, drop the movement. */
+  .plate-tree .plate-in {
+    animation: plate-fade 200ms ease both;
+    animation-delay: 0ms;
+  }
+  .plate-tree .star-lit {
+    transition-duration: 200ms;
+  }
+}
+
+@keyframes plate-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -26,7 +26,13 @@ type PaymentSummary = {
   email?: string
   // 'pay-at-table' (koha) or 'donation' — drives the koha / GST note.
   source?: string
+  // Set by appeal pages (e.g. the Christmas plate tree): a same-site path and
+  // button label to send the donor back to. Validated when the intent is made.
+  returnTo?: { path: string; label: string }
 }
+
+// A same-site path: `/` (the home page) or `/slug[/slug…]`.
+const RETURN_PATH = /^\/([a-z0-9-]+(\/[a-z0-9-]+)*)?$/
 
 // Confirm the payment server-side so the page never claims success for a
 // payment that didn't actually go through. Any failure falls back to a generic
@@ -66,6 +72,12 @@ async function fetchPaymentSummary(params: {
         paymentIntentId: intent.id,
         email: intent.receipt_email || undefined,
         source: intent.metadata?.source || undefined,
+        returnTo:
+          intent.metadata?.returnPath &&
+          intent.metadata?.returnLabel &&
+          RETURN_PATH.test(intent.metadata.returnPath)
+            ? { path: intent.metadata.returnPath, label: intent.metadata.returnLabel }
+            : undefined,
       }
     } catch {
       return null
@@ -130,8 +142,10 @@ export default async function PayThanksPage({ searchParams }: SearchParams) {
           </p>
         )}
 
-        {/* Optional comment — only offered once a payment is confirmed. */}
-        {summary && (
+        {/* Optional note about the meal — only offered once a pay-at-table
+            payment is confirmed. Its copy ("How was tonight?") is about dining,
+            so it doesn't belong after a donation from /donate or an appeal. */}
+        {summary && summary.source !== 'donation' && (
           <div className="mt-12 max-w-md mx-auto">
             <FeedbackForm
               stripePaymentIntentId={summary.paymentIntentId}
@@ -149,9 +163,23 @@ export default async function PayThanksPage({ searchParams }: SearchParams) {
         </div>
 
         <div className="mt-12 flex flex-wrap gap-3 justify-center">
-          <Link href="/dine-with-us" className="btn-accent">
-            {thanks.bookLabel}
-          </Link>
+          {summary?.returnTo ? (
+            <>
+              <Link href={summary.returnTo.path} className="btn-accent">
+                {summary.returnTo.label}
+              </Link>
+              <Link
+                href="/dine-with-us"
+                className="btn border border-cream-50/40 text-cream-50 hover:bg-surface hover:text-content"
+              >
+                {thanks.bookLabel}
+              </Link>
+            </>
+          ) : (
+            <Link href="/dine-with-us" className="btn-accent">
+              {thanks.bookLabel}
+            </Link>
+          )}
           <Link
             href="/get-involved"
             className="btn border border-cream-50/40 text-cream-50 hover:bg-surface hover:text-content"

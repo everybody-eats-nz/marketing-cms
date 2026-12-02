@@ -1605,6 +1605,134 @@ export interface Page {
             blockType: 'galaNoirGiveOnce';
           }
         | {
+            campaign: {
+              /**
+               * Gifts from this moment on count.
+               */
+              startsAt: string;
+              /**
+               * Optional. The tree stops growing after this.
+               */
+              endsAt?: string | null;
+              /**
+               * How many plates fill the tree and light the star. If giving passes the goal, the tree keeps growing.
+               */
+              goal: '55' | '78' | '105' | '120' | '136' | '171' | '210' | '253' | '300' | '406' | '500';
+              /**
+               * Dollars given outside the website (bank transfers, cash, matched gifts). Added to the total raised, and every plate value of it adds a plate.
+               */
+              offlineAmount?: number | null;
+              /**
+               * Dollars given once that add one plate.
+               */
+              plateValue: number;
+              /**
+               * Smallest monthly gift (dollars) that adds a plate.
+               */
+              minMonthly: number;
+              countMonthly?: boolean | null;
+              /**
+               * Which new monthly gifts count. "This page’s links" matches the prices sold by the Payment Links in the giving section and the main button, so other subscriptions in the Stripe account don’t add plates. Any other page using the same links counts too.
+               */
+              monthlyScope?: ('pageLinks' | 'all') | null;
+              /**
+               * Which one-off gifts count. "Every online donation" includes people who give through the main /donate page during the campaign.
+               */
+              oneOffScope: 'all' | 'campaign';
+              /**
+               * Added to one-off gifts made on this page (Stripe metadata "campaign") so they can be filtered in Stripe reports. Only limits the total when one-off gifts are set to "Only gifts made on this page". Lowercase letters, numbers and dashes.
+               */
+              tag?: string | null;
+            };
+            /**
+             * Wrap a word in *asterisks* for italic.
+             */
+            heading: string;
+            intro?: string | null;
+            /**
+             * {amount} is the smallest monthly gift.
+             */
+            monthlyRule?: string | null;
+            /**
+             * {amount} is the dollars per plate.
+             */
+            oneOffRule?: string | null;
+            /**
+             * Shown under each rule.
+             */
+            ruleResult?: string | null;
+            primaryCtaLabel?: string | null;
+            /**
+             * Usually the $10 monthly Stripe Payment Link.
+             */
+            primaryCtaUrl?: string | null;
+            secondaryCtaLabel?: string | null;
+            /**
+             * #give scrolls to the "Add your plate" section on this page.
+             */
+            secondaryCtaUrl?: string | null;
+            /**
+             * Under the dollar total (one-off and offline gifts, plus the first month of each new monthly gift).
+             */
+            raisedLabel?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'plateTree';
+          }
+        | {
+            /**
+             * Section id, so a button elsewhere on the page can link to it as #give. Lowercase, no spaces.
+             */
+            anchor?: string | null;
+            /**
+             * Wrap a word in *asterisks* for italic.
+             */
+            heading?: string | null;
+            body?: string | null;
+            monthlyHeading?: string | null;
+            monthlyBody?: string | null;
+            /**
+             * Shown after each amount, e.g. "$10 a month".
+             */
+            periodLabel?: string | null;
+            gifts?:
+              | {
+                  /**
+                   * Dollars a month.
+                   */
+                  amount: number;
+                  blurb?: string | null;
+                  /**
+                   * Stripe Payment Link for this amount.
+                   */
+                  url: string;
+                  id?: string | null;
+                }[]
+              | null;
+            onceHeading?: string | null;
+            onceBody?: string | null;
+            /**
+             * Quick-pick tiles in the donation form. Four fit best.
+             */
+            amounts?:
+              | {
+                  /**
+                   * Whole dollars.
+                   */
+                  amount: number;
+                  /**
+                   * e.g. "One plate"
+                   */
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            footnote?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'campaignGive';
+          }
+        | {
             /**
              * Accessible label for the Everybody Eats logo shown above the wordmark (links back to the main site).
              */
@@ -3420,6 +3548,66 @@ export interface PagesSelect<T extends boolean = true> {
               ctaUrl?: T;
               footerLeft?: T;
               footerRight?: T;
+              id?: T;
+              blockName?: T;
+            };
+        plateTree?:
+          | T
+          | {
+              campaign?:
+                | T
+                | {
+                    startsAt?: T;
+                    endsAt?: T;
+                    goal?: T;
+                    offlineAmount?: T;
+                    plateValue?: T;
+                    minMonthly?: T;
+                    countMonthly?: T;
+                    monthlyScope?: T;
+                    oneOffScope?: T;
+                    tag?: T;
+                  };
+              heading?: T;
+              intro?: T;
+              monthlyRule?: T;
+              oneOffRule?: T;
+              ruleResult?: T;
+              primaryCtaLabel?: T;
+              primaryCtaUrl?: T;
+              secondaryCtaLabel?: T;
+              secondaryCtaUrl?: T;
+              raisedLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        campaignGive?:
+          | T
+          | {
+              anchor?: T;
+              heading?: T;
+              body?: T;
+              monthlyHeading?: T;
+              monthlyBody?: T;
+              periodLabel?: T;
+              gifts?:
+                | T
+                | {
+                    amount?: T;
+                    blurb?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              onceHeading?: T;
+              onceBody?: T;
+              amounts?:
+                | T
+                | {
+                    amount?: T;
+                    label?: T;
+                    id?: T;
+                  };
+              footnote?: T;
               id?: T;
               blockName?: T;
             };
