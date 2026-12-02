@@ -42,7 +42,7 @@ export async function loadCafeBarData(brand: CafeBrand): Promise<CafeBarData> {
     payload
       ?.find({
         collection: 'locations',
-        where: { slug: { equals: HOST_LOCATION_SLUG[brand] } },
+        where: { slug: { equals: HOST_LOCATION_SLUG[brand] }, _status: { equals: 'published' } },
         limit: 1,
         depth: 0,
       })

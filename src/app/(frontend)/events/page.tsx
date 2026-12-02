@@ -17,6 +17,9 @@ export default async function EventsPage() {
     // Only published events — unpublished/draft events 404 on their detail page
     // (see events/[slug]/page.tsx), so they must not appear in the list either.
     where: { _status: { equals: 'published' } },
+    // Run as an anonymous reader so populated relations (an event's location)
+    // honour the published-only read access too, matching events/[slug].
+    overrideAccess: false,
     limit: 50,
     sort: '-date',
     depth: 2,

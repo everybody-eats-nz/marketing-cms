@@ -17,7 +17,8 @@ async function resolveLocation(slug: string): Promise<{ slug: string; name: stri
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'locations',
-    where: { slug: { equals: slug } },
+    // Unpublished locations 404 here, as they do on dine-with-us/[slug].
+    where: { slug: { equals: slug }, _status: { equals: 'published' } },
     limit: 1,
     depth: 0,
   })

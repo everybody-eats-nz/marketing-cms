@@ -16,6 +16,9 @@ export default async function JournalPage() {
     // Only published posts — unpublished/draft posts 404 on their detail page
     // (see journal/[slug]/page.tsx), so they must not appear in the list either.
     where: { _status: { equals: 'published' } },
+    // Run as an anonymous reader so populated relations (a post's authorMember)
+    // honour the published-only read access too, matching journal/[slug].
+    overrideAccess: false,
     limit: 60,
     sort: '-publishedAt',
     depth: 1,
