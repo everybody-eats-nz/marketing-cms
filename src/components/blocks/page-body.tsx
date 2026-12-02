@@ -13,7 +13,13 @@ export async function fetchPageDoc(slug: string) {
   const { isEnabled } = await draftMode()
   const { docs } = await payload.find({
     collection: 'pages',
-    where: { slug: { equals: slug } },
+    // Outside preview, only published pages are public: a page that has never
+    // been published (or was unpublished) 404s instead of leaking its draft.
+    // Draft mode (enabled by /api/preview for signed-in editors only) reads the
+    // latest version, so preview and live preview still show drafts.
+    where: isEnabled
+      ? { slug: { equals: slug } }
+      : { slug: { equals: slug }, _status: { equals: 'published' } },
     limit: 1,
     depth: 2,
     draft: isEnabled,
