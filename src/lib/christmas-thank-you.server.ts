@@ -1,4 +1,5 @@
 import type Stripe from 'stripe'
+import { SITE_URL, absoluteUrl } from '@/lib/site-url'
 import { paymentLinkKey } from '@/lib/plate-tree.server'
 import { getChristmasCampaign, isDuringCampaign } from '@/lib/christmas-campaign.server'
 
@@ -22,20 +23,56 @@ export function thankYouText(): string {
   return PARAGRAPHS.join('\n\n')
 }
 
+// Email clients ignore stylesheets, webfonts and SVG, so this is inline styles,
+// tables, a PNG logo and a Georgia fallback for the Fraunces headline. Colours
+// are the brand's forest and cream, with the appeal's cranberry as the accent.
+const SERIF = "Fraunces,Georgia,'Times New Roman',serif"
+const SANS = "'Plus Jakarta Sans',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+
+function linkContact(paragraph: string): string {
+  return paragraph.replace(
+    RECEIPT_CONTACT,
+    `<a href="mailto:${RECEIPT_CONTACT}" style="color:#1D5337;font-weight:600;">${RECEIPT_CONTACT}</a>`,
+  )
+}
+
 export function thankYouHtml(): string {
-  const body = PARAGRAPHS.map(
-    (p) =>
-      `<p style="margin:0 0 18px;">${p.replace(
-        RECEIPT_CONTACT,
-        `<a href="mailto:${RECEIPT_CONTACT}" style="color:#A62629;">${RECEIPT_CONTACT}</a>`,
-      )}</p>`,
-  ).join('')
+  const [headline, ...rest] = PARAGRAPHS
+  const body = rest
+    .map((p) => `<p style="margin:0 0 18px;">${linkContact(p)}</p>`)
+    .join('')
   return `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px 12px;background:#F7F2E7;">
-    <div style="max-width:520px;margin:0 auto;background:#ffffff;border-top:6px solid #A62629;border-radius:8px;padding:32px 28px 14px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.6;color:#1A1410;">
-      ${body}
-    </div>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>${THANK_YOU_SUBJECT}</title>
+  </head>
+  <body style="margin:0;padding:0;background:#FAF2E4;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF2E4;">
+      <tr>
+        <td align="center" style="padding:24px 12px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;">
+            <tr>
+              <td align="center" bgcolor="#1D5337" style="background:#1D5337;padding:28px 24px;border-bottom:6px solid #A62629;">
+                <a href="${SITE_URL}"><img src="${absoluteUrl('/images/email/ee-logo-cream.png')}" width="160" height="58" alt="Everybody Eats" style="display:block;border:0;color:#FDF8EF;font-family:${SERIF};font-size:24px;"></a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:36px 32px 18px;font-family:${SANS};font-size:16px;line-height:1.65;color:#1A1410;">
+                <h1 style="margin:0 0 22px;font-family:${SERIF};font-size:28px;font-weight:400;line-height:1.25;color:#1D5337;">${headline}</h1>
+                ${body}
+              </td>
+            </tr>
+          </table>
+          <p style="margin:20px 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:#5C5348;">
+            Everybody Eats, registered charity CC56055<br>
+            <a href="${SITE_URL}" style="color:#1D5337;">${SITE_URL.replace(/^https?:\/\//, '')}</a>
+          </p>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>`
 }
