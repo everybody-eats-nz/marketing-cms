@@ -39,7 +39,7 @@ export type PlateTreeWindow = {
   minMonthly: number
   /**
    * When set, only subscriptions to the prices these Stripe Payment Links sell
-   * count (normalised URLs). Null counts every new subscription.
+   * count (as paymentLinkKey tokens). Null counts every new subscription.
    */
   monthlyLinks: string[] | null
   /**
@@ -159,12 +159,23 @@ async function readFromStripe(
   }
 }
 
-/** A Payment Link URL in a comparable form (no query, hash or trailing slash). */
-export function normaliseLinkUrl(url: string): string | null {
+/**
+ * A Payment Link's identity: the token at the end of its URL. It's the same
+ * whichever domain serves the link (buy.stripe.com/<token>, or the account's
+ * custom checkout domain, e.g. pay.example.org/b/<token>), so a link pasted
+ * from either form matches what Stripe reports. Null for anything else,
+ * like a `#give` anchor or an ordinary page.
+ */
+export function paymentLinkKey(url: string): string | null {
   try {
     const u = new URL(url.trim())
-    if (u.hostname !== 'buy.stripe.com') return null
-    return `https://buy.stripe.com${u.pathname.replace(/\/+$/, '')}`
+    if (u.protocol !== 'https:') return null
+    const path = u.pathname.replace(/\/+$/, '')
+    const match =
+      u.hostname === 'buy.stripe.com'
+        ? /^\/([A-Za-z0-9_]{8,})$/.exec(path)
+        : /^\/b\/([A-Za-z0-9_]{8,})$/.exec(path)
+    return match ? match[1] : null
   } catch {
     return null
   }
@@ -173,21 +184,22 @@ export function normaliseLinkUrl(url: string): string | null {
 const linkPriceCache = new Map<string, { prices: Set<string>; at: number }>()
 
 /**
- * The Stripe price ids sold by these Payment Links. Resolved from the links'
- * own line items, so editors only ever paste the buy.stripe.com URLs.
+ * The Stripe price ids sold by these Payment Links (paymentLinkKey tokens).
+ * Resolved from the links' own line items, so editors only ever paste the
+ * links' URLs.
  */
-async function linkPrices(stripe: Stripe, urls: string[]): Promise<Set<string>> {
-  const key = [...urls].sort().join(' ')
+async function linkPrices(stripe: Stripe, keys: string[]): Promise<Set<string>> {
+  const key = [...keys].sort().join(' ')
   const hit = linkPriceCache.get(key)
   if (hit && Date.now() - hit.at < LINK_PRICES_CACHE_MS) return hit.prices
 
-  const wanted = new Set(urls)
+  const wanted = new Set(keys)
   const linkIds: string[] = []
   let seen = 0
   // Inactive links included: gifts set up before a link was switched off count.
   await stripe.paymentLinks.list({ limit: 100 }).autoPagingEach((link) => {
-    const url = normaliseLinkUrl(link.url)
-    if (url && wanted.has(url)) linkIds.push(link.id)
+    const key = paymentLinkKey(link.url)
+    if (key && wanted.has(key)) linkIds.push(link.id)
     return ++seen < MAX_ITEMS
   })
   const prices = new Set<string>()
@@ -197,7 +209,19 @@ async function linkPrices(stripe: Stripe, urls: string[]): Promise<Set<string>> 
     })
   }
   if (prices.size === 0) {
-    console.warn('[plate-tree] None of the page’s monthly Payment Links matched a Stripe price', urls)
+    // Say which account was searched and what was found, so the log alone
+    // tells a link in another Stripe account (0 matched) apart from a link
+    // whose line items carry no price (matched, but no prices).
+    const account = await stripe.accounts
+      .retrieveCurrent()
+      .then((a) => a.id)
+      .catch(() => 'unknown')
+    console.warn(
+      `[plate-tree] None of the page’s monthly Payment Links matched a Stripe price: ` +
+        `scanned ${seen} Payment Links in Stripe account ${account}, ` +
+        `${linkIds.length} of ${keys.length} page links found there.`,
+      keys,
+    )
   }
   linkPriceCache.set(key, { prices, at: Date.now() })
   return prices
@@ -279,8 +303,8 @@ export function windowFromLayout(layout: unknown): PlateTreeWindow | null {
   if (tree.campaign?.monthlyScope !== 'all') {
     const urls = new Set<string>()
     const add = (url?: string | null) => {
-      const normalised = url ? normaliseLinkUrl(url) : null
-      if (normalised) urls.add(normalised)
+      const key = url ? paymentLinkKey(url) : null
+      if (key) urls.add(key)
     }
     add(tree.primaryCtaUrl || CHRISTMAS_DEFAULTS.plateTree.primaryCtaUrl)
     for (const block of layout as CampaignGiveBlockLike[]) {

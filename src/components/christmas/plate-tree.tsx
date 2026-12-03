@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import {
   formatNzd,
   platesFrom,
@@ -13,12 +13,14 @@ import {
 import {
   EmptyPlace,
   PlateArt,
+  PlateSymbols,
   PLATE_R,
   StackedPlate,
   STACK_STEP,
   stackedPlateDrop,
   stackedPlateRimRy,
 } from './plate-art'
+import { sketchStar } from './sketch'
 import './plate-tree.css'
 
 // How often the tree asks for fresh totals while it's on screen. The server
@@ -33,6 +35,8 @@ const ROW_H = PITCH * 0.87
 const STAR_R = 22
 const STAR_ZONE = STAR_R * 2 + 14
 const PAD = 8
+// The star, hand-drawn like the plates (same take for the outline and lit fill).
+const STAR_D = sketchStar(STAR_R, STAR_R * 0.43, 7)
 // The trunk is the brand's stacked-plates mark (the app icon): three plates.
 const TRUNK_PLATES = 3
 
@@ -52,6 +56,8 @@ type Props = {
 
 export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }: Props) {
   const [polled, setPolled] = useState<PlateTreeLive | null>(null)
+  // Prefix for this tree's shared plate drawings (<use> targets), unique per page.
+  const ids = `plate-tree-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const live = polled ?? initialLive
 
   useEffect(() => {
@@ -126,6 +132,7 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
           <filter id="plate-tree-star-glow" x="-100%" y="-100%" width="300%" height="300%">
             <feGaussianBlur stdDeviation="9" />
           </filter>
+          <PlateSymbols ids={ids} />
         </defs>
 
         {/* Star: an outline until the tree is full, then it lights. */}
@@ -137,13 +144,13 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
             style={{ opacity: full ? 1 : 0 }}
           />
           <path
-            d={starPath(STAR_R, STAR_R * 0.43)}
+            d={STAR_D}
             strokeWidth={1.6}
             strokeLinejoin="round"
             className="fill-none stroke-festive-gold/70"
           />
           <path
-            d={starPath(STAR_R, STAR_R * 0.43)}
+            d={STAR_D}
             strokeWidth={1.6}
             strokeLinejoin="round"
             className="star-lit fill-festive-gold stroke-festive-gold"
@@ -164,7 +171,7 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
                   className="plate-in"
                   style={{ ['--plate-delay' as string]: `${Math.round(delayFor(slot.order))}ms` }}
                 >
-                  <PlateArt pattern={slot.pattern} />
+                  <PlateArt pattern={slot.pattern} seed={slot.row * 31 + slot.col} ids={ids} />
                 </g>
               ) : (
                 <EmptyPlace />
@@ -177,7 +184,7 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
             plate hides the back of the one beneath it. */}
         {Array.from({ length: TRUNK_PLATES }, (_, i) => TRUNK_PLATES - 1 - i).map((i) => (
           <g key={i} transform={`translate(${cx} ${trunkRim + i * trunkStep})`}>
-            <StackedPlate width={trunkW} />
+            <StackedPlate width={trunkW} seed={i + 1} />
           </g>
         ))}
       </svg>
@@ -204,14 +211,4 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
       </figcaption>
     </figure>
   )
-}
-
-function starPath(outer: number, inner: number): string {
-  const points: string[] = []
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? outer : inner
-    const a = (Math.PI / 5) * i - Math.PI / 2
-    points.push(`${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`)
-  }
-  return `M${points.join('L')}Z`
 }
