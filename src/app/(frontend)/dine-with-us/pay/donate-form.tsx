@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
+import posthog from 'posthog-js'
 import { useIsDark } from '@/lib/hooks'
 import { loadStripe } from '@stripe/stripe-js'
 import type { Appearance } from '@stripe/stripe-js'
@@ -28,8 +29,16 @@ const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 // capture_exceptions on, so an unhandled rejection reads as an app crash) and
 // resolve to null instead, letting the form degrade to a friendly fallback.
 const stripePromise = publishableKey
-  ? loadStripe(publishableKey).catch(() => null)
+  ? loadStripe(publishableKey).catch(() => {
+      reportLoadFailure('stripe-js')
+      return null
+    })
   : null
+
+// Donors only see one friendly message, so record which step actually failed.
+function reportLoadFailure(reason: 'stripe-js' | 'payment-element' | 'timeout', detail?: string) {
+  posthog.capture('payment_form_load_failed', { reason, detail })
+}
 
 // Stripe Elements render inside a cross-origin iframe, so our CSS variables,
 // self-hosted fonts, and `.dark` class don't reach them — brand colours and
@@ -399,6 +408,12 @@ function CheckoutForm({
     const timeout = setTimeout(() => setTimedOut(true), LOAD_TIMEOUT_MS)
     return () => clearTimeout(timeout)
   }, [loaded])
+  // A timeout only matters if the card form itself never turned up.
+  useEffect(() => {
+    if (timedOut && !paymentReady && !error) reportLoadFailure('timeout')
+    // Report once, at the moment we give up waiting.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timedOut])
   useEffect(() => {
     const el = stripeRef.current
     if (!ready || loaded || !el) return
@@ -514,7 +529,10 @@ function CheckoutForm({
               the card form to avoid duplicate Apple Pay / Google Pay entries. */}
           <PaymentElement
             onReady={() => setPaymentReady(true)}
-            onLoadError={() => setError(copy.loadError)}
+            onLoadError={({ error: loadError }) => {
+              reportLoadFailure('payment-element', loadError.message)
+              setError(copy.loadError)
+            }}
             options={{ wallets: { applePay: 'never', googlePay: 'never' } }}
           />
 
