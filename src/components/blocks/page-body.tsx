@@ -54,6 +54,10 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
   const plateTreeWindow = windowFromLayout(layout)
   const needImpactStory = isDraft || types.has('impactLanding')
 
+  // Outside preview, the collection extras run as an anonymous reader
+  // (`overrideAccess: isDraft`) so populated relations (an event's location, a
+  // journal post's author) obey the published-only read access too, not just
+  // the top-level `_status` filter. In preview they read everything.
   const payload = await getPayloadClient()
   const [settings, payCopy, liveStats, impactStory, locations, events, journal, team, faqs, partners, plateTreeLive] =
     await Promise.all([
@@ -71,6 +75,7 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
           limit: 20,
           sort: 'name',
           depth: 1,
+          overrideAccess: isDraft,
           // Only venues flagged "Show in restaurant grids" (our permanent
           // restaurants), so pop-ups / one-off sites stay out of the list.
           // Outside preview we also hide unpublished docs so grids don't link to
@@ -95,6 +100,7 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
               limit: 8,
               sort: 'date',
               depth: 1,
+              overrideAccess: isDraft,
               where: {
                 date: { greater_than_equal: nowIso },
                 ...(isDraft ? {} : { _status: { equals: 'published' } }),
@@ -105,6 +111,7 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
               limit: 8,
               sort: '-date',
               depth: 1,
+              overrideAccess: isDraft,
               where: {
                 date: { less_than: nowIso },
                 ...(isDraft ? {} : { _status: { equals: 'published' } }),
@@ -120,6 +127,7 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
           limit: 6,
           sort: '-createdAt',
           depth: 1,
+          overrideAccess: isDraft,
           // Outside preview, hide unpublished posts so lists don't link to pages
           // that 404 (journal/[slug]/page.tsx only serves published docs).
           ...(isDraft ? {} : { where: { _status: { equals: 'published' } } }),
@@ -131,6 +139,7 @@ export async function PageBody({ page, isDraft }: { page: any; isDraft: boolean 
           limit: 200,
           sort: 'displayOrder',
           depth: 1,
+          overrideAccess: isDraft,
           // Outside preview, hide unpublished team members so the grid only
           // shows people who've been published.
           ...(isDraft ? {} : { where: { _status: { equals: 'published' } } }),

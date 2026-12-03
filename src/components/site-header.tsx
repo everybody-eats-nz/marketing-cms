@@ -18,10 +18,17 @@ export async function SiteHeader() {
   const [nav, settings, locationsRes] = await Promise.all([
     payload.findGlobal({ slug: 'navigation', depth: 2 }).catch(() => null),
     payload.findGlobal({ slug: 'site-settings' }).catch(() => null),
-    // All locations: this list drives the booking dialog AND the site-wide
-    // closure banner, so it must never silently truncate.
+    // All published locations: this list drives the booking dialog AND the
+    // site-wide closure banner, so it must never silently truncate. Unpublished
+    // locations stay out, like everywhere else on the public site.
     payload
-      .find({ collection: 'locations', pagination: false, sort: 'name', depth: 0 })
+      .find({
+        collection: 'locations',
+        where: { _status: { equals: 'published' } },
+        pagination: false,
+        sort: 'name',
+        depth: 0,
+      })
       .catch(() => ({ docs: [] as any[] })),
   ])
 

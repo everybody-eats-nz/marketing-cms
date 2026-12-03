@@ -23,7 +23,9 @@ export default async function PayLocationPickerPage() {
       // Show every location that isn't explicitly marked closed, including
       // ones with a blank status. `not_equals` alone drops NULL rows in
       // Postgres (NULL <> 'closed' is unknown), so pair it with `exists: false`.
+      // Unpublished locations stay out, like everywhere else on the public site.
       where: {
+        _status: { equals: 'published' },
         or: [{ openStatus: { not_equals: 'closed' } }, { openStatus: { exists: false } }],
       },
       sort: 'name',

@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { publishedOrSignedIn } from '../access/published-or-signed-in'
 import { seoField } from '../fields/seo'
 import { slugField } from '../fields/slug'
 
@@ -9,7 +10,7 @@ export const Events: CollectionConfig = {
     defaultColumns: ['name', 'date', 'location', 'updatedAt'],
     listSearchableFields: ['name', 'shortDescription'],
   },
-  access: { read: () => true },
+  access: { read: publishedOrSignedIn },
   versions: { drafts: true },
   fields: [
     { name: 'name', type: 'text', required: true },
