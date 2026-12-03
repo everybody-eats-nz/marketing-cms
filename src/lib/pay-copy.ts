@@ -171,12 +171,12 @@ export const DEFAULT_PAY_COPY: PayCopy = {
     chooseAmountError: 'Choose or enter an amount to give.',
     rangeError: 'Please enter an amount between {min} and {max}.',
     notConfigured:
-      'Online payments aren’t set up yet — please see one of our team at the counter. Sorry!',
+      'Online payments aren’t available right now. Sorry!',
     loadError:
-      'We couldn’t load the secure payment form. An ad or content blocker, or a patchy connection, can stop it loading — try switching off any blocker for this page, or refresh to try again. Still stuck? Our team at the counter can help.',
+      'We couldn’t load the secure payment form. An ad or content blocker, or a patchy connection, can stop it loading — try switching off any blocker for this page, or refresh to try again.',
     loadErrorRetry: 'Refresh and try again',
     confirmError:
-      'We couldn’t process your payment just then. Please wait a moment and try again — if it keeps happening, refresh the page or see our team at the counter.',
+      'We couldn’t process your payment just then. Please wait a moment and try again — if it keeps happening, refresh the page.',
     continueLabel: 'Continue',
     oneMomentLabel: 'One moment…',
     securityNote1: 'Secure payment by Stripe — card, Apple Pay or Google Pay.',

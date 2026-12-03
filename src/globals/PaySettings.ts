@@ -303,7 +303,7 @@ export const PaySettings: GlobalConfig = {
               admin: {
                 description: 'Shown if Stripe isn’t configured (no publishable key).',
                 placeholder:
-                  'Online payments aren’t set up yet — please see one of our team at the counter. Sorry!',
+                  'Online payments aren’t available right now. Sorry!',
               },
             },
           ],
