@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { fetchPageDoc, PageBody } from '@/components/blocks/page-body'
 import { getSiteSettings, pageMetadata } from '@/lib/seo'
 import { HomeTakeover } from '@/components/home-takeover'
+import { ChristmasBanner } from '@/components/christmas/christmas-banner'
 import { toastFontVars } from '@/lib/toast-fonts'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -51,6 +52,7 @@ export default async function HomePage() {
   return (
     <>
       {takeover}
+      <ChristmasBanner />
       <PageBody page={page} isDraft={isDraft} />
     </>
   )
