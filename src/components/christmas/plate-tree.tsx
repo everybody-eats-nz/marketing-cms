@@ -10,7 +10,15 @@ import {
   type PlateTreeLive,
   type PlateTreeRules,
 } from '@/lib/plate-tree'
-import { EmptyPlace, PlateArt, PLATE_R } from './plate-art'
+import {
+  EmptyPlace,
+  PlateArt,
+  PLATE_R,
+  StackedPlate,
+  STACK_STEP,
+  stackedPlateDrop,
+  stackedPlateRimRy,
+} from './plate-art'
 import './plate-tree.css'
 
 // How often the tree asks for fresh totals while it's on screen. The server
@@ -24,10 +32,9 @@ const PITCH = PLATE_R * 2 + 6
 const ROW_H = PITCH * 0.87
 const STAR_R = 22
 const STAR_ZONE = STAR_R * 2 + 14
-const TRUNK_SLAB = 9
-const TRUNK_GAP = 2.5
-const TRUNK_SLABS = 3
 const PAD = 8
+// The trunk is the brand's stacked-plates mark (the app icon): three plates.
+const TRUNK_PLATES = 3
 
 type Labels = {
   raisedLabel: string
@@ -99,11 +106,13 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
   const width = rows * PITCH
   const treeTop = STAR_ZONE
   const treeBottom = treeTop + (rows - 1) * ROW_H + PITCH
-  const trunkW = Math.max(PITCH * 2.2, width * 0.15)
-  const height = treeBottom + 6 + TRUNK_SLABS * (TRUNK_SLAB + TRUNK_GAP) + PAD
+  const trunkW = Math.max(PITCH * 2, width * 0.13)
+  const trunkStep = trunkW * STACK_STEP
+  const trunkTop = treeBottom + 6
+  const trunkRim = trunkTop + stackedPlateRimRy(trunkW)
+  const height = trunkRim + (TRUNK_PLATES - 1) * trunkStep + stackedPlateDrop(trunkW) + PAD
   const cx = width / 2
   const starCy = STAR_R + 6
-
 
   return (
     <figure className="plate-tree">
@@ -123,7 +132,7 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
         <g transform={`translate(${cx} ${starCy})`}>
           <circle
             r={STAR_R * 1.5}
-            className="star-lit fill-sun-200/60"
+            className="star-lit fill-festive-gold/60"
             filter="url(#plate-tree-star-glow)"
             style={{ opacity: full ? 1 : 0 }}
           />
@@ -131,13 +140,13 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
             d={starPath(STAR_R, STAR_R * 0.43)}
             strokeWidth={1.6}
             strokeLinejoin="round"
-            className="fill-none stroke-sun-200/55"
+            className="fill-none stroke-festive-gold/70"
           />
           <path
             d={starPath(STAR_R, STAR_R * 0.43)}
             strokeWidth={1.6}
             strokeLinejoin="round"
-            className="star-lit fill-sun-200 stroke-sun-200"
+            className="star-lit fill-festive-gold stroke-festive-gold"
             style={{ opacity: full ? 1 : 0 }}
           />
         </g>
@@ -164,43 +173,25 @@ export function PlateTree({ live: initialLive, rules, labels, pageSlug, endsAt }
           )
         })}
 
-        {/* Trunk: a side-on stack of plates. */}
-        {Array.from({ length: TRUNK_SLABS }, (_, i) => {
-          const y = treeBottom + 6 + i * (TRUNK_SLAB + TRUNK_GAP)
-          const w = trunkW * (1 - i * 0.04)
-          return (
-            <g key={i}>
-              <rect
-                x={cx - w / 2}
-                y={y + 1.6}
-                width={w}
-                height={TRUNK_SLAB}
-                rx={TRUNK_SLAB / 2}
-                className="fill-forest-900/50"
-              />
-              <rect
-                x={cx - w / 2}
-                y={y}
-                width={w}
-                height={TRUNK_SLAB}
-                rx={TRUNK_SLAB / 2}
-                className={i % 2 ? 'fill-cream-200' : 'fill-clay-200'}
-              />
-            </g>
-          )
-        })}
+        {/* Trunk: the brand's stacked-plates mark. Drawn bottom-up, so each
+            plate hides the back of the one beneath it. */}
+        {Array.from({ length: TRUNK_PLATES }, (_, i) => TRUNK_PLATES - 1 - i).map((i) => (
+          <g key={i} transform={`translate(${cx} ${trunkRim + i * trunkStep})`}>
+            <StackedPlate width={trunkW} />
+          </g>
+        ))}
       </svg>
 
       <figcaption className="mt-6 text-center lg:mt-4">
         {/* The total is announced politely when a new gift lands. */}
         <p aria-live="polite" aria-atomic="true">
-          <span className="display block text-6xl sm:text-8xl lg:text-7xl font-light leading-none tabular-nums text-cream-50">
+          <span className="display block text-6xl sm:text-8xl lg:text-7xl font-light leading-none tabular-nums text-festive-alabaster">
             {formatNzd(raised)}
           </span>
-          <span className="mt-3 block text-base text-cream-50/85">{labels.raisedLabel}</span>
+          <span className="mt-3 block text-base text-festive-alabaster/85">{labels.raisedLabel}</span>
         </p>
         {live && (live.monthlyCount > 0 || live.oneOffTotal > 0) && (
-          <p className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-cream-50/65">
+          <p className="mt-5 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm text-festive-alabaster/65">
             {rules.countMonthly && live.monthlyCount > 0 && (
               <span>
                 {live.monthlyCount.toLocaleString('en-NZ')} new monthly{' '}

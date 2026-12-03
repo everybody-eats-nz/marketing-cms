@@ -53,6 +53,19 @@ export const colors = {
     300: '#D87F58',
   },
   ink: '#1A1410',
+  // Christmas appeal palette. Like the gala-noir art direction, the values are
+  // campaign-scoped, not brand: they're defined only inside a `.festive`
+  // section (src/components/christmas/festive.css), so these utilities resolve
+  // nowhere else. Named here only so the plate tree can keep using Tailwind
+  // utilities with opacity modifiers.
+  festive: {
+    pine: 'rgb(var(--festive-pine) / <alpha-value>)',
+    spruce: 'rgb(var(--festive-spruce) / <alpha-value>)',
+    alabaster: 'rgb(var(--festive-alabaster) / <alpha-value>)',
+    gold: 'rgb(var(--festive-gold) / <alpha-value>)',
+    cranberry: 'rgb(var(--festive-cranberry) / <alpha-value>)',
+    'cranberry-deep': 'rgb(var(--festive-cranberry-deep) / <alpha-value>)',
+  },
 }
 
 // Editorial type scale. Each entry is [size, { lineHeight, letterSpacing? }] —
