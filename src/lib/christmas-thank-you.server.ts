@@ -5,10 +5,25 @@ import { getChristmasCampaign, isDuringCampaign } from '@/lib/christmas-campaign
 
 // The thank-you email for gifts to the Christmas appeal, sent straight from the
 // Stripe webhooks. It goes to Resend's API directly (not payload.sendEmail)
-// because the Idempotency-Key request header is what stops a redelivered Stripe
-// event from emailing a donor twice.
+// for its Idempotency-Key request header, which stops a redelivered Stripe event
+// from emailing a donor twice. Resend only remembers a key for 24 hours while
+// Stripe retries for up to 3 days, so events older than SEND_WINDOW_MS are never
+// sent (see isWithinSendWindow): every possible duplicate lands inside Resend's
+// memory.
+//
+// Only failures a retry could fix are thrown. The webhook turns those into a
+// 500, and it also writes the donations ledger, so a missing setting or a
+// rejected request must not keep failing it until Stripe disables the endpoint.
 
 const RECEIPT_CONTACT = 'amy@everybodyeats.nz'
+const SEND_WINDOW_MS = 23 * 60 * 60 * 1000
+// 409: another request with the same key is still in flight.
+const RETRYABLE_STATUSES = new Set([408, 409, 429])
+
+/** Whether a Stripe event (`created`, in seconds) is young enough to send for. */
+export function isWithinSendWindow(eventCreated: number, now = Date.now()): boolean {
+  return now - eventCreated * 1000 < SEND_WINDOW_MS
+}
 
 export const THANK_YOU_SUBJECT = 'Thank you for growing our Christmas tree'
 
@@ -80,7 +95,10 @@ export function thankYouHtml(): string {
 async function send(to: string, giftId: string): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY
   const from = process.env.RESEND_FROM_ADDRESS
-  if (!apiKey || !from) throw new Error('RESEND_API_KEY / RESEND_FROM_ADDRESS not set')
+  if (!apiKey || !from) {
+    console.error('[christmas-thank-you] not sent: RESEND_API_KEY / RESEND_FROM_ADDRESS not set', giftId)
+    return
+  }
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -98,7 +116,10 @@ async function send(to: string, giftId: string): Promise<void> {
       text: thankYouText(),
     }),
   })
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`)
+  if (res.ok) return
+  const failure = `Resend ${res.status}: ${await res.text()}`
+  if (res.status >= 500 || RETRYABLE_STATUSES.has(res.status)) throw new Error(failure)
+  console.error('[christmas-thank-you] not sent: rejected by Resend', giftId, failure)
 }
 
 /** A one-off gift from the Christmas page's on-site donate form. */
