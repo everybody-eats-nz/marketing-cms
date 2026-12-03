@@ -1,5 +1,5 @@
 import type Stripe from 'stripe'
-import { getStripeClient } from '@/lib/stripe'
+import { getMonthlyGivingStripeClient, getStripeClient } from '@/lib/stripe'
 import { getPayloadClient } from '@/lib/payload'
 import type { PlateTreeLive } from '@/lib/plate-tree'
 import { CHRISTMAS_DEFAULTS } from '@/blocks/ChristmasCampaign'
@@ -8,7 +8,10 @@ import { CHRISTMAS_DEFAULTS } from '@/blocks/ChristmasCampaign'
 // (the source of truth for money) rather than the Donations ledger, which only
 // covers one-off gifts and depends on the webhook being configured.
 //
-//   - Monthly gifts are Stripe Payment Links → subscriptions. We count new
+//   - Monthly gifts are Stripe Payment Links → subscriptions. They live in the
+//     Trust's giving account, which isn't the account the site's own key is
+//     for, so they're read with STRIPE_MONTHLY_GIVING_KEY (see
+//     getMonthlyGivingStripeClient). We count new
 //     subscriptions created inside the campaign window whose monthly amount is
 //     at or above the minimum, and that are still live (a gift cancelled before
 //     its first payment, or later, drops back off the tree). By default only
@@ -17,7 +20,8 @@ import { CHRISTMAS_DEFAULTS } from '@/blocks/ChristmasCampaign'
 //     inflate the tree; the block can widen this to every new subscription.
 //   - One-off gifts are PaymentIntents from the on-site donate form
 //     (metadata.source = 'donation' — the /donate page and the campaign page
-//     both use it). Pay-at-table koha for a meal is NOT counted.
+//     both use it), read with the site's own key, which created them.
+//     Pay-at-table koha for a meal is NOT counted.
 //
 // A TV spot can send thousands of visitors in a minute, each page polling, so
 // totals are memoised per campaign window for CACHE_MS with in-flight
@@ -87,8 +91,15 @@ function monthlyDollars(sub: Stripe.Subscription): number {
   return cents / 100
 }
 
+type PlateTreeClients = {
+  /** The site's own account: the on-site donate form's PaymentIntents. */
+  oneOff: Stripe
+  /** The account that owns the monthly Payment Links and subscriptions. */
+  monthly: Stripe
+}
+
 async function readFromStripe(
-  stripe: Stripe,
+  clients: PlateTreeClients,
   win: PlateTreeWindow,
 ): Promise<PlateTreeLive | null> {
   const start = toUnix(win.startsAt)
@@ -104,6 +115,7 @@ async function readFromStripe(
     let count = 0
     let total = 0
     let seen = 0
+    const stripe = clients.monthly
     const prices = win.monthlyLinks ? await linkPrices(stripe, win.monthlyLinks) : null
     if (prices && prices.size === 0) return { count: 0, total: 0 }
     // List (not search) — it's strongly consistent and filters by created.
@@ -135,7 +147,7 @@ async function readFromStripe(
     // Search filters by metadata server-side, so pay-at-table volume never
     // gets paged through. (Search is eventually consistent — a gift can take
     // up to a minute to appear, which is fine for a tree that polls.)
-    await stripe.paymentIntents
+    await clients.oneOff.paymentIntents
       .search({
         query: `status:'succeeded' AND metadata['source']:'donation'${tagFilter} AND created>${start - 1} AND created<${end + 1}`,
         limit: 100,
@@ -212,14 +224,14 @@ async function linkPrices(stripe: Stripe, keys: string[]): Promise<Set<string>> 
     // Say which account was searched and what was found, so the log alone
     // tells a link in another Stripe account (0 matched) apart from a link
     // whose line items carry no price (matched, but no prices).
-    const account = await stripe.accounts
-      .retrieveCurrent()
-      .then((a) => a.id)
-      .catch(() => 'unknown')
+    const account = await searchedAccount(stripe)
     console.warn(
       `[plate-tree] None of the page’s monthly Payment Links matched a Stripe price: ` +
         `scanned ${seen} Payment Links in Stripe account ${account}, ` +
-        `${linkIds.length} of ${keys.length} page links found there.`,
+        `${linkIds.length} of ${keys.length} page links found there. ` +
+        (process.env.STRIPE_MONTHLY_GIVING_KEY
+          ? 'Check STRIPE_MONTHLY_GIVING_KEY is a key for the account that owns these links.'
+          : 'If the links live in another account, set STRIPE_MONTHLY_GIVING_KEY to a read-only key for it.'),
       keys,
     )
   }
@@ -228,12 +240,28 @@ async function linkPrices(stripe: Stripe, keys: string[]): Promise<Set<string>> 
 }
 
 /**
+ * The id of the account a key belongs to, for diagnostics. Restricted keys
+ * usually lack Accounts Read, but Stripe's permission error names the account
+ * anyway, so it's taken from there.
+ */
+async function searchedAccount(stripe: Stripe): Promise<string> {
+  try {
+    return (await stripe.accounts.retrieveCurrent()).id
+  } catch (err) {
+    const message = err instanceof Error ? err.message : ''
+    return /\bacct_[A-Za-z0-9]+/.exec(message)?.[0] ?? 'unknown'
+  }
+}
+
+/**
  * Live totals for a campaign window, or null when Stripe isn't configured (or
  * has never answered). Cheap to call per request — see CACHE_MS above.
  */
 export async function getPlateTreeLive(win: PlateTreeWindow): Promise<PlateTreeLive | null> {
-  const stripe = getStripeClient()
-  if (!stripe) return null
+  const oneOff = getStripeClient()
+  // Falls back to the site's own client, so it's set whenever oneOff is.
+  const monthly = getMonthlyGivingStripeClient()
+  if (!oneOff || !monthly) return null
 
   const key = [
     win.startsAt,
@@ -249,7 +277,7 @@ export async function getPlateTreeLive(win: PlateTreeWindow): Promise<PlateTreeL
   if (entry.fetchedAt && Date.now() - entry.fetchedAt < CACHE_MS) return entry.value
   if (entry.inflight) return entry.inflight
 
-  entry.inflight = readFromStripe(stripe, win)
+  entry.inflight = readFromStripe({ oneOff, monthly }, win)
     .then((value) => {
       entry.value = value
       entry.fetchedAt = Date.now()

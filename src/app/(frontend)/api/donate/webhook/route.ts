@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
-import { getStripeClient } from '@/lib/stripe'
+import { getMonthlyGivingStripeClient, getStripeClient } from '@/lib/stripe'
 import { isRecordedSource, recordDonation } from '@/lib/donations'
 import {
   isWithinSendWindow,
@@ -27,15 +27,43 @@ async function sendThankYou(event: Stripe.Event, giftId: string, send: () => Pro
   }
 }
 
-// Stripe webhook — the authoritative writer for the donations ledger. Stripe
+type WebhookAccount = {
+  /** 'site': on-site payments. 'monthly': the monthly-giving account. */
+  name: 'site' | 'monthly'
+  stripe: Stripe
+  secret: string
+}
+
+// The Stripe accounts that may POST here, each with its own endpoint signing
+// secret. The monthly-giving account only counts when it has its own key
+// too: its events must be read back with that account's client.
+function webhookAccounts(): WebhookAccount[] {
+  const accounts: WebhookAccount[] = []
+  const site = getStripeClient()
+  const siteSecret = process.env.STRIPE_WEBHOOK_SECRET
+  if (site && siteSecret) accounts.push({ name: 'site', stripe: site, secret: siteSecret })
+  const monthly = process.env.STRIPE_MONTHLY_GIVING_KEY ? getMonthlyGivingStripeClient() : null
+  const monthlySecret = process.env.STRIPE_MONTHLY_GIVING_WEBHOOK_SECRET
+  if (monthly && monthlySecret) {
+    accounts.push({ name: 'monthly', stripe: monthly, secret: monthlySecret })
+  }
+  return accounts
+}
+
+// Stripe webhook - the authoritative writer for the donations ledger. Stripe
 // POSTs payment_intent.succeeded here even if the diner closed the tab before
-// the /thanks page loaded, so the record is never lost. Configure the endpoint
-// (https://<site>/api/donate/webhook) in the Stripe dashboard and put its
-// signing secret in STRIPE_WEBHOOK_SECRET.
+// the /thanks page loaded, so the record is never lost.
+//
+// Two Stripe accounts can send to this one URL, each from its own endpoint:
+//   - the site's account (STRIPE_WEBHOOK_SECRET): pay at table and the donate
+//     form's PaymentIntents, which this account creates.
+//   - the monthly-giving account (STRIPE_MONTHLY_GIVING_WEBHOOK_SECRET): the
+//     checkout sessions of its monthly Payment Links.
+// The secret that verifies the signature says which account sent the event,
+// and so which client reads it back.
 export async function POST(request: Request) {
-  const stripe = getStripeClient()
-  const secret = process.env.STRIPE_WEBHOOK_SECRET
-  if (!stripe || !secret) {
+  const accounts = webhookAccounts()
+  if (accounts.length === 0) {
     return NextResponse.json({ error: 'Webhook not configured.' }, { status: 503 })
   }
 
@@ -46,16 +74,25 @@ export async function POST(request: Request) {
 
   // Verify against the raw body — any re-serialization breaks the signature.
   const rawBody = await request.text()
-  let event: Stripe.Event
-  try {
-    event = stripe.webhooks.constructEvent(rawBody, signature, secret)
-  } catch {
+  let event: Stripe.Event | null = null
+  let account: WebhookAccount | null = null
+  for (const candidate of accounts) {
+    try {
+      event = candidate.stripe.webhooks.constructEvent(rawBody, signature, candidate.secret)
+      account = candidate
+      break
+    } catch {
+      // Not signed with this account's secret: try the next one.
+    }
+  }
+  if (!event || !account) {
     return NextResponse.json({ error: 'Invalid signature.' }, { status: 400 })
   }
+  const { stripe } = account
 
   if (
-    event.type === 'payment_intent.succeeded' ||
-    event.type === 'payment_intent.payment_failed'
+    account.name === 'site' &&
+    (event.type === 'payment_intent.succeeded' || event.type === 'payment_intent.payment_failed')
   ) {
     const intent = event.data.object as Stripe.PaymentIntent
     // Only record our own on-site gifts, not unrelated PaymentIntents.
