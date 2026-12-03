@@ -1,0 +1,26 @@
+/* ============================================================
+   Christmas appeal palette, scoped to the plate tree and giving
+   blocks (see src/blocks/ChristmasCampaign.ts): evergreen pine,
+   candlelit alabaster, ornament gold and cranberry.
+
+   Deliberately NOT brand: like gala-noir.css, these values live
+   only inside a `.festive` section. The Tailwind `festive-*`
+   colours (src/styles/brand-tokens.ts) read these variables, so
+   they resolve nowhere else. Channels, not hex, so opacity
+   modifiers (`text-festive-alabaster/85`) keep working.
+   ============================================================ */
+
+.festive {
+  --festive-pine: 19 38 27; /* #13261B panel background */
+  --festive-spruce: 35 61 46; /* #233D2E empty places on the tree */
+  --festive-alabaster: 247 242 231; /* #F7F2E7 text on pine, plates */
+  --festive-gold: 224 177 90; /* #E0B15A star, glow, ornament bands */
+  --festive-cranberry: 166 38 41; /* #A62629 the donate button */
+  --festive-cranberry-deep: 140 31 34; /* #8C1F22 its hover state */
+}
+
+/* A gold keyboard ring reads on pine where the browser default can get lost. */
+.festive :focus-visible {
+  outline: 2px solid rgb(var(--festive-gold));
+  outline-offset: 3px;
+}
