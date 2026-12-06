@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T00:00:00Z",
+  "title": "Design System: Everybody Eats",
+  "extensions": {
+    "colorMeta": {
+      "cream-page": { "role": "neutral", "displayName": "Paper Cream", "canonical": "#FDF8EF", "tonalRamp": ["#EDDDB7", "#F5E9D2", "#FAF2E4", "#FDF8EF"] },
+      "forest-primary": { "role": "primary", "displayName": "Deep Forest Green", "canonical": "#1D5337", "tonalRamp": ["#040A07", "#091A11", "#0E2A1C", "#163F2A", "#1D5337", "#2E6438", "#5A8B62", "#9BBDA0", "#D4E3D6", "#EEF4EF"] },
+      "sun-accent": { "role": "secondary", "displayName": "Sunshine Yellow", "canonical": "#F8FB69", "tonalRamp": ["#D3D622", "#EDF03F", "#F8FB69", "#FBFCB8", "#FEFFE8"] },
+      "clay-warm": { "role": "tertiary", "displayName": "Warm Clay", "canonical": "#E8A988", "tonalRamp": ["#D87F58", "#E8A988", "#F4D2BE"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Heroes only, light Fraunces." },
+      "body": { "displayName": "Body", "purpose": "Plus Jakarta Sans for copy, nav and buttons." }
+    },
+    "shadows": [
+      { "name": "button-lift", "value": "0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)", "purpose": "Button hover." },
+      { "name": "card-lift", "value": "0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)", "purpose": "Interactive card hover." }
+    ],
+    "motion": [
+      { "name": "card-hover", "value": "300ms ease-in-out-soft", "purpose": "Card lift of 4px." },
+      { "name": "fade-up", "value": "0.8s ease-out both", "purpose": "Entrance: opacity and 20px slide." },
+      { "name": "marquee", "value": "35s linear infinite", "purpose": "Marquee loop, pauses on hover." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default pill action, forest fill.",
+      "html": "<button class=\"ds-btn-primary\">Book a table</button>",
+      "css": ".ds-btn-primary{background:#1D5337;color:#FDF8EF;border:0;border-radius:999px;padding:12px 24px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s ease}.ds-btn-primary:hover{background:#163F2A;transform:translateY(-2px);box-shadow:0 10px 15px -3px rgba(0,0,0,.1)}.ds-btn-primary:focus-visible{outline:2px solid #1D5337;outline-offset:3px}"
+    },
+    {
+      "name": "Accent Button",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "Sun-yellow marketing CTA.",
+      "html": "<button class=\"ds-btn-accent\">Volunteer with us</button>",
+      "css": ".ds-btn-accent{background:#F8FB69;color:#0E2A1C;border:0;border-radius:999px;padding:12px 24px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s ease}.ds-btn-accent:hover{background:#EDF03F;transform:translateY(-2px);box-shadow:0 10px 15px -3px rgba(0,0,0,.1)}.ds-btn-accent:focus-visible{outline:2px solid #0E2A1C;outline-offset:3px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "description": "Secondary outline that fills on hover.",
+      "html": "<button class=\"ds-btn-ghost\">Our story</button>",
+      "css": ".ds-btn-ghost{background:transparent;color:#0E2A1C;border:1px solid rgba(29,83,55,.3);border-radius:999px;padding:12px 24px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s ease}.ds-btn-ghost:hover{background:#0E2A1C;color:#FDF8EF;border-color:#0E2A1C}.ds-btn-ghost:focus-visible{outline:2px solid #1D5337;outline-offset:3px}"
+    },
+    {
+      "name": "Soft Card",
+      "kind": "card",
+      "refersTo": "card-soft",
+      "description": "Cream card with numbered mono eyebrow.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-eyebrow\">01</p><h3 class=\"ds-card-title\">Rescued food</h3><p class=\"ds-card-body\">Good ingredients that would have gone to waste.</p></div>",
+      "css": ".ds-card{background:#FAF2E4;color:#0E2A1C;border:1px solid rgba(29,83,55,.1);border-radius:24px;padding:40px;transition:all .3s ease}.ds-card:hover{transform:translateY(-4px);box-shadow:0 20px 25px -5px rgba(0,0,0,.1)}.ds-card-eyebrow{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.2em;color:rgba(29,83,55,.7);margin:0 0 16px}.ds-card-title{font-family:Georgia,serif;font-weight:300;font-size:30px;margin:0 0 8px}.ds-card-body{font-size:16px;line-height:1.6;opacity:.85;margin:0}"
+    },
+    {
+      "name": "Newsletter Input",
+      "kind": "input",
+      "description": "Pill input wrapper with inline button.",
+      "html": "<form class=\"ds-form\"><input class=\"ds-input\" type=\"email\" placeholder=\"Your email\" aria-label=\"Email\"><button class=\"ds-form-btn\" type=\"button\">Sign up</button></form>",
+      "css": ".ds-form{display:flex;align-items:center;gap:8px;background:#FAF2E4;border:1px solid rgba(29,83,55,.1);border-radius:999px;padding:6px}.ds-form:focus-within{outline:2px solid #1D5337;outline-offset:2px}.ds-input{flex:1;background:transparent;border:0;outline:0;padding:8px 20px;font-size:14px;color:#0E2A1C}.ds-input::placeholder{color:rgba(22,63,42,.4)}.ds-form-btn{background:#1D5337;color:#FDF8EF;border:0;border-radius:999px;padding:8px 20px;font-size:12px;cursor:pointer}"
+    },
+    {
+      "name": "Forest Panel",
+      "kind": "custom",
+      "refersTo": "panel-forest",
+      "description": "Dark forest statement panel with sun glow.",
+      "html": "<div class=\"ds-panel\"><span class=\"ds-glow\"></span><h2 class=\"ds-panel-title\">Everyone eats, <em>together</em></h2></div>",
+      "css": ".ds-panel{position:relative;overflow:hidden;background:#0E2A1C;color:#FDF8EF;border-radius:48px;padding:64px}.ds-glow{position:absolute;right:-128px;bottom:-128px;width:384px;height:384px;border-radius:50%;background:rgba(248,251,105,.15);filter:blur(64px)}.ds-panel-title{position:relative;font-family:Georgia,serif;font-weight:300;font-size:40px;line-height:1.1;margin:0}.ds-panel-title em{font-style:italic;font-weight:230}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Communal Table",
+    "overview": "Everybody Eats serves a good meal to everyone at the same table, and the interface should feel like that table: warm cream paper, deep forest panels, generous rounded surfaces, and one bright sun-yellow note that says welcome. Nothing reads as a charity appeal or a corporate template. Guests are hosted, not helped.",
+    "keyCharacteristics": [
+      "Cream paper surfaces with forest-green text; ink reserved for maximum contrast.",
+      "Three surface moods: light paper, sun panel, forest panel.",
+      "Pill buttons and 3xl cards: soft, friendly, tactile.",
+      "Light Fraunces display with one em italic word per heading.",
+      "Sun yellow is accent only.",
+      "Paper grain on heroes and panels; blurred sun glow on forest panels."
+    ],
+    "rules": [
+      { "name": "The One Bright Note Rule", "body": "Sun yellow is the only saturated accent and appears as a highlight, never a large page background outside a deliberate sun panel.", "section": "colors" },
+      { "name": "The Green Text Rule", "body": "Body copy is forest-700 (about 85% for long-form), not black.", "section": "colors" },
+      { "name": "The One Italic Rule", "body": "Wrap one word per heading in em for the soft editorial italic.", "section": "typography" },
+      { "name": "The Flat-At-Rest Rule", "body": "Surfaces carry no shadow at rest; a shadow means the element is responding to the pointer.", "section": "elevation" }
+    ],
+    "dos": ["Do use the semantic tokens so dark mode works.", "Do wrap one word per heading in <em>.", "Do use btn-primary, btn-accent, btn-ghost.", "Do honour prefers-reduced-motion."],
+    "donts": ["Don't invent colours, radii or font sizes in components.", "Don't use sun yellow as the main action surface on light pages.", "Don't put shadows on surfaces at rest.", "Don't let glows or grain spill past rounded corners."]
+  }
+}
