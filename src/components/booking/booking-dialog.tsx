@@ -165,7 +165,7 @@ export function BookingDialog({ locations }: { locations: BookingLocation[] }) {
         tabIndex={-1}
         aria-label="Close booking"
         onClick={close}
-        className="absolute inset-0 w-full cursor-default bg-forest-900/60 backdrop-blur-sm"
+        className="absolute inset-0 w-full cursor-default bg-forest-900/60 backdrop-blur-xs"
       />
 
       {/* Panel — full-screen sheet on mobile, centred card on sm+ */}
@@ -174,7 +174,7 @@ export function BookingDialog({ locations }: { locations: BookingLocation[] }) {
           role="dialog"
           aria-modal="true"
           aria-label="Book a table"
-          className={`pointer-events-auto relative flex h-full w-full flex-col overflow-hidden bg-forest-700 grain text-cream-50 transition-[transform,opacity] duration-500 ease-in-out-soft sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:rounded-[2.5rem] sm:[clip-path:inset(0_round_2.5rem)] ${
+          className={`pointer-events-auto relative flex h-full w-full flex-col overflow-hidden bg-forest-700 grain text-cream-50 transition-[translate,scale,opacity] duration-500 ease-in-out-soft sm:h-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-2xl sm:rounded-[2.5rem] sm:[clip-path:inset(0_round_2.5rem)] ${
             open ? 'translate-y-0 opacity-100 sm:scale-100' : 'translate-y-5 opacity-0 sm:translate-y-0 sm:scale-[0.97]'
           }`}
         >
@@ -189,7 +189,7 @@ export function BookingDialog({ locations }: { locations: BookingLocation[] }) {
             type="button"
             onClick={close}
             aria-label="Close booking"
-            className="absolute right-5 top-5 z-20 grid h-10 w-10 place-items-center rounded-full border border-cream-50/30 backdrop-blur-sm transition-colors hover:bg-cream-50/10"
+            className="absolute right-5 top-5 z-20 grid h-10 w-10 place-items-center rounded-full border border-cream-50/30 backdrop-blur-xs transition-colors hover:bg-cream-50/10"
           >
             <span className="absolute inset-x-2 top-1/2 h-[1.5px] rotate-45 bg-cream-50" />
             <span className="absolute inset-x-2 top-1/2 h-[1.5px] -rotate-45 bg-cream-50" />
@@ -198,7 +198,7 @@ export function BookingDialog({ locations }: { locations: BookingLocation[] }) {
           {!selected ? (
             /* Step 1 — choose a restaurant */
             <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto p-6 pt-20 sm:p-12 sm:pt-14">
-              <p className="eyebrow flex items-center gap-3 !text-cream-50/70">
+              <p className="eyebrow flex items-center gap-3 text-cream-50/70!">
                 <span className="inline-block h-px w-8 bg-cream-50/40" />
                 Reservations
               </p>

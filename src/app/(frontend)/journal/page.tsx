@@ -94,7 +94,7 @@ export default async function JournalPage() {
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-clay-100 to-clay-200" />
+                  <div className="absolute inset-0 bg-linear-to-br/srgb from-clay-100 to-clay-200" />
                 )}
               </div>
               <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted/85 mb-2">

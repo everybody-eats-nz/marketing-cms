@@ -1,8 +1,43 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* source(none): only scan the paths listed in tailwind.config.ts "content",
+   not every file in the repo (docs, scripts, migrations). */
+@import 'tailwindcss' source(none);
+/* The theme stays in JS because brand-tokens.ts is shared with /styleguide. */
+@config '../../../tailwind.config.ts';
 
 @layer base {
+  /* Tailwind 4 dropped these three Tailwind 3 defaults, which the site is
+     designed around: a light grey fallback border colour, a fixed grey
+     placeholder, and the pointer cursor on buttons. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: #e5e7eb;
+  }
+
+  /* Keep Tailwind 3's rule that a text size brings its own line height and
+     letter spacing. In Tailwind 4 an earlier leading-* / tracking-* (including
+     the one in .display) carries over into responsive sizes, so
+     "leading-tight sm:text-6xl" would stay at 1.25 instead of the 0.96 set for
+     6xl in brand-tokens.ts. leading-* and tracking-* still work as normal. */
+  *,
+  ::after,
+  ::before {
+    --tw-leading: initial !important;
+    --tw-tracking: initial !important;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
   :root {
     --bg: 253 248 239; /* cream-50 */
     --ink: 26 20 16;
@@ -90,23 +125,26 @@
   }
 
   /* Pill button with subtle uplift */
-  .btn {
+  .btn,
+  .btn-primary,
+  .btn-accent,
+  .btn-ghost {
     @apply inline-flex items-center justify-center rounded-pill px-6 py-3 text-sm font-medium
            transition-all duration-200 ease-in-out-soft;
   }
 
   .btn-primary {
-    @apply btn bg-forest-500 text-cream-50 hover:bg-forest-600 hover:-translate-y-0.5
+    @apply bg-forest-500 text-cream-50 hover:bg-forest-600 hover:-translate-y-0.5
            hover:shadow-lg active:translate-y-0;
   }
 
   .btn-accent {
-    @apply btn bg-sun-200 text-forest-700 hover:bg-sun-300 hover:-translate-y-0.5
+    @apply bg-sun-200 text-forest-700 hover:bg-sun-300 hover:-translate-y-0.5
            hover:shadow-lg active:translate-y-0;
   }
 
   .btn-ghost {
-    @apply btn border border-line/30 text-content hover:bg-content hover:text-surface
+    @apply border border-line/30 text-content hover:bg-content hover:text-surface
            hover:border-content;
   }
 
@@ -261,7 +299,7 @@
   .prose-eats {
     @apply prose prose-lg prose-headings:font-display prose-headings:tracking-tight
            prose-headings:text-content prose-p:text-content/85
-           prose-a:text-muted prose-a:no-underline hover:prose-a:underline
+           prose-a:text-muted prose-a:no-underline prose-a:hover:underline
            prose-strong:text-content prose-blockquote:border-sun-300
            prose-blockquote:not-italic prose-blockquote:font-display
            prose-blockquote:text-content/90 prose-li:text-content/85

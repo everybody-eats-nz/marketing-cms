@@ -36,7 +36,7 @@ export function LocationsMagazineBlock({ locations }: Props) {
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-forest-300 to-forest-600" />
+                  <div className="absolute inset-0 bg-linear-to-br/srgb from-forest-300 to-forest-600" />
                 )}
                 {closedTonight ? (
                   <span className="absolute bottom-6 left-6 flex items-center gap-2 px-4 py-2 rounded-pill bg-clay-300 text-ink text-xs uppercase tracking-[0.15em] font-medium">

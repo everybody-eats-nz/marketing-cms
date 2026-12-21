@@ -94,10 +94,10 @@ function EventCard({ ev, priority, dim }: { ev: any; priority?: boolean; dim?: b
             className="object-cover transition-transform duration-700 group-hover:scale-105"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-clay-100 to-clay-200" />
+          <div className="absolute inset-0 bg-linear-to-br/srgb from-clay-100 to-clay-200" />
         )}
         {date && (
-          <div className="absolute top-4 left-4 bg-surface rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-sm">
+          <div className="absolute top-4 left-4 bg-surface rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-xs">
             <div className="text-content leading-none">
               <div className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-muted/85">
                 {formatEventDate(date, { month: 'short' })}

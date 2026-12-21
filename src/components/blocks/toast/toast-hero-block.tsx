@@ -37,7 +37,7 @@ export function ToastHeroBlock({ block, closure }: Props) {
               />
             </h1>
             {block.label && (
-              <p className="toast-label mt-10 !tracking-[0.5em] pl-[0.5em] sm:text-sm">
+              <p className="toast-label mt-10 tracking-[0.5em]! pl-[0.5em] sm:text-sm">
                 {block.label}
               </p>
             )}

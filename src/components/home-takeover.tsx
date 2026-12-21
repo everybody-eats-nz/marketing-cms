@@ -160,7 +160,7 @@ export function HomeTakeover({ announcement, fontClassName = '' }: Props) {
         </button>
 
         {eyebrow && (
-          <p className="toast-label mx-auto max-w-[22ch] text-[0.625rem] opacity-70 !tracking-[0.2em] sm:max-w-none sm:text-xs sm:!tracking-[0.3em]">
+          <p className="toast-label mx-auto max-w-[22ch] text-[0.625rem] opacity-70 tracking-[0.2em]! sm:max-w-none sm:text-xs sm:tracking-[0.3em]!">
             {eyebrow}
           </p>
         )}

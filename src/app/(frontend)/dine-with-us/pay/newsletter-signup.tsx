@@ -64,7 +64,7 @@ export function NewsletterSignup({
             onChange={(e) => setEmail(e.target.value)}
             maxLength={254}
             placeholder={copy.emailPlaceholder}
-            className="w-full rounded-2xl border border-line/25 bg-surface-2 px-4 py-3 text-base outline-none focus:border-forest-500 transition-colors"
+            className="w-full rounded-2xl border border-line/25 bg-surface-2 px-4 py-3 text-base outline-hidden focus:border-forest-500 transition-colors"
           />
         </label>
         <button

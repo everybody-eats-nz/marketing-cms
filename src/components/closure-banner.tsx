@@ -73,7 +73,7 @@ export function ClosureBanner({ messages, href, speed }: ClosureBannerProps) {
       <div aria-hidden className="overflow-hidden py-2">
         <div
           ref={trackRef}
-          className="marquee-track !gap-0"
+          className="marquee-track gap-0!"
           style={{ '--marquee-duration': duration } as React.CSSProperties}
         >
           {doubled.map((message, i) => (

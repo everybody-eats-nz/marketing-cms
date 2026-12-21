@@ -9,7 +9,7 @@ The marketing site and CMS for [Everybody Eats](https://www.everybodyeats.nz), a
 - ⚡ **Next.js 15** (App Router, React 19) — both the public site and the CMS admin live in one app
 - 📦 **Payload 3** — headless CMS mounted at `/admin`, served by the same Next.js process
 - 🐘 **Postgres 16** (via Docker) — content store, port `5433`
-- 🎨 **Tailwind 3** with a custom editorial palette (`cream` / `forest` / `sun` / `clay`)
+- 🎨 **Tailwind 4** with a custom editorial palette (`cream` / `forest` / `sun` / `clay`)
 - ✒️ **Fraunces** (display, soft-wonk italics) + **Plus Jakarta Sans** (body)
 - 🔠 **TypeScript** end-to-end
 - 📦 **pnpm** (required — see `engines` in [package.json](package.json))

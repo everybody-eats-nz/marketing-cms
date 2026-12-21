@@ -178,9 +178,9 @@ export default async function LocationPage({ params }: Params) {
             className="object-cover"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-forest-300 via-forest-500 to-forest-700" />
+          <div className="absolute inset-0 bg-linear-to-br/srgb from-forest-300 via-forest-500 to-forest-700" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-900/85 via-forest-900/35 to-forest-900/15" />
+        <div className="absolute inset-0 bg-linear-to-t/srgb from-forest-900/85 via-forest-900/35 to-forest-900/15" />
 
         <div className="absolute inset-0 flex items-end">
           <div className="container-wide pb-28 sm:pb-20 text-cream-50">
@@ -277,7 +277,7 @@ export default async function LocationPage({ params }: Params) {
       {/* Tonight's menu — published daily by the kitchen via the volunteers portal */}
       {tonightsMenu && (
         <section className="container-tight pt-24">
-          <div className="rounded-[2.5rem] border border-line/15 bg-surface px-8 py-14 sm:px-16 text-center shadow-sm">
+          <div className="rounded-[2.5rem] border border-line/15 bg-surface px-8 py-14 sm:px-16 text-center shadow-xs">
             <p className="eyebrow mb-4">
               {tonightsMenu.isFallback ? 'Our latest menu' : 'On the menu tonight'}
             </p>
@@ -408,7 +408,7 @@ export default async function LocationPage({ params }: Params) {
             {dinerNotes.docs.map((note: any) => (
               <figure
                 key={note.id}
-                className="mb-6 break-inside-avoid rounded-[1.75rem] border border-line/15 bg-surface p-7 shadow-sm"
+                className="mb-6 break-inside-avoid rounded-[1.75rem] border border-line/15 bg-surface p-7 shadow-xs"
               >
                 {note.rating ? (
                   <div aria-label={`${note.rating} out of 5`} className="mb-3 text-sun-400 text-sm">

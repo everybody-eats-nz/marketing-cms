@@ -68,7 +68,7 @@ export function LocationsGridBlock({ block, locations }: Props) {
                 }}
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-forest-700/85 via-forest-700/20 to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t/srgb from-forest-700/85 via-forest-700/20 to-transparent" />
             <div className="absolute inset-0 p-7 flex flex-col justify-end text-cream-50">
               {closedTonight ? (
                 <div className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] mb-3 text-cream-50/90">

@@ -134,7 +134,7 @@ function CopyChip({
 }: {
   value: string
   children?: React.ReactNode
-  tone?: 'light' | 'dark'
+  tone?: 'light' | 'dark' | 'sun'
   className?: string
 }) {
   const [copied, setCopied] = useState(false)
@@ -153,7 +153,9 @@ function CopyChip({
   const base =
     tone === 'dark'
       ? 'text-sun-200 bg-cream-50/10 hover:bg-cream-50/20'
-      : 'text-content bg-forest-500/[0.08] hover:bg-forest-500/[0.16]'
+      : tone === 'sun'
+        ? 'text-forest-700 bg-forest-500/[0.08] hover:bg-forest-500/[0.16]'
+        : 'text-content bg-forest-500/[0.08] hover:bg-forest-500/[0.16]'
 
   return (
     <button
@@ -181,7 +183,7 @@ function CopyChip({
 function Code({ children, tone = 'light' }: { children: React.ReactNode; tone?: 'light' | 'dark' }) {
   return (
     <code
-      className={`font-mono text-[0.72rem] px-1.5 py-0.5 rounded ${
+      className={`font-mono text-[0.72rem] px-1.5 py-0.5 rounded-sm ${
         tone === 'dark' ? 'text-sun-200 bg-cream-50/10' : 'text-content bg-forest-500/[0.08]'
       }`}
     >
@@ -264,7 +266,7 @@ function ContrastChecker() {
               <select
                 value={fg}
                 onChange={(e) => setFg(e.target.value)}
-                className="w-full rounded-xl border border-line/20 bg-surface px-3 py-2 text-sm font-mono text-content focus:outline-none focus:ring-2 focus:ring-sun-300"
+                className="w-full rounded-xl border border-line/20 bg-surface px-3 py-2 text-sm font-mono text-content focus:outline-hidden focus:ring-2 focus:ring-sun-300"
               >
                 {allSwatches.map((s) => (
                   <option key={s.token} value={s.token}>
@@ -278,7 +280,7 @@ function ContrastChecker() {
               <select
                 value={bg}
                 onChange={(e) => setBg(e.target.value)}
-                className="w-full rounded-xl border border-line/20 bg-surface px-3 py-2 text-sm font-mono text-content focus:outline-none focus:ring-2 focus:ring-sun-300"
+                className="w-full rounded-xl border border-line/20 bg-surface px-3 py-2 text-sm font-mono text-content focus:outline-hidden focus:ring-2 focus:ring-sun-300"
               >
                 {allSwatches.map((s) => (
                   <option key={s.token} value={s.token}>
@@ -348,7 +350,7 @@ function TypePlayground() {
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            className="w-full rounded-xl border border-line/20 bg-surface px-4 py-2.5 text-sm text-content focus:outline-none focus:ring-2 focus:ring-sun-300"
+            className="w-full rounded-xl border border-line/20 bg-surface px-4 py-2.5 text-sm text-content focus:outline-hidden focus:ring-2 focus:ring-sun-300"
           />
         </label>
         <div className="flex items-center gap-1 rounded-full bg-surface p-1 border border-line/15">
@@ -372,7 +374,7 @@ function TypePlayground() {
             type="checkbox"
             checked={italicLast}
             onChange={(e) => setItalicLast(e.target.checked)}
-            className="h-4 w-4 rounded accent-forest-500"
+            className="h-4 w-4 rounded-sm accent-forest-500"
           />
           italic last word
         </label>
@@ -568,7 +570,7 @@ export function StyleGuide() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter colours — e.g. forest, #F8FB69"
-                  className="w-full rounded-pill border border-line/20 bg-surface-2 pl-4 pr-4 py-2.5 text-sm text-content placeholder:text-content/40 focus:outline-none focus:ring-2 focus:ring-sun-300"
+                  className="w-full rounded-pill border border-line/20 bg-surface-2 pl-4 pr-4 py-2.5 text-sm text-content placeholder:text-content/40 focus:outline-hidden focus:ring-2 focus:ring-sun-300"
                 />
               </label>
             </div>
@@ -802,7 +804,9 @@ export function StyleGuide() {
                 </p>
               </div>
               <div className="bg-sun-200 rounded-3xl p-8">
-                <CopyChip value="btn-primary">on sun → btn-primary</CopyChip>
+                <CopyChip value="btn-primary" tone="sun">
+                  on sun → btn-primary
+                </CopyChip>
                 <div className="my-5">
                   <button className="btn-primary">Donate now</button>
                 </div>
@@ -861,7 +865,7 @@ export function StyleGuide() {
                   <span className="relative inline-block dark:text-forest-700">
                     pay
                     <span
-                      className="absolute -inset-x-1 top-1/2 dark:top-0 -bottom-0.5 bg-sun-200 -z-10 rounded-sm"
+                      className="absolute -inset-x-1 top-1/2 dark:top-0 -bottom-0.5 bg-sun-200 -z-10 rounded-xs"
                       aria-hidden
                     />
                   </span>{' '}
@@ -899,7 +903,7 @@ export function StyleGuide() {
                     <input
                       type="email"
                       placeholder="you@everybodyeats.nz"
-                      className="flex-1 bg-transparent px-5 py-2 text-sm placeholder:text-content/40 text-content focus:outline-none"
+                      className="flex-1 bg-transparent px-5 py-2 text-sm placeholder:text-content/40 text-content focus:outline-hidden"
                     />
                     <button type="button" className="btn-primary text-xs px-5 py-2">
                       Sign up
@@ -909,7 +913,7 @@ export function StyleGuide() {
                     <input
                       type="email"
                       placeholder="you@everybodyeats.nz"
-                      className="flex-1 bg-transparent px-5 py-2 text-sm placeholder:text-cream-50/40 text-cream-50 focus:outline-none"
+                      className="flex-1 bg-transparent px-5 py-2 text-sm placeholder:text-cream-50/40 text-cream-50 focus:outline-hidden"
                     />
                     <button type="button" className="btn-accent text-xs px-5 py-2">
                       Sign up
@@ -969,7 +973,7 @@ export function StyleGuide() {
                   <span className="block">
                     <CopyChip value="container-wide">container-wide</CopyChip> — 88rem, most sections.
                   </span>
-                  <span className="block mt-2">
+                  <span className="block">
                     <CopyChip value="container-tight">container-tight</CopyChip> — long-form / article.
                   </span>
                 </p>
@@ -1008,7 +1012,7 @@ export function StyleGuide() {
               <h3 className="display text-2xl text-content mb-5">Elevation</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {[
-                  { cls: 'shadow-sm', label: 'shadow-sm' },
+                  { cls: 'shadow-xs', label: 'shadow-xs' },
                   { cls: 'shadow-md', label: 'shadow-md' },
                   { cls: 'shadow-lg', label: 'shadow-lg' },
                   { cls: 'shadow-xl', label: 'shadow-xl' },

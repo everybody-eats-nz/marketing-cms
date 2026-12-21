@@ -33,7 +33,7 @@ export function HopperHeroBlock({ block, closure }: Props) {
               ))}
             </h1>
             {block.label && (
-              <p className="hopper-label mt-8 !tracking-[0.6em] pl-[0.6em] sm:text-sm">{block.label}</p>
+              <p className="hopper-label mt-8 tracking-[0.6em]! pl-[0.6em] sm:text-sm">{block.label}</p>
             )}
             {closure?.isToday && <CafeClosedBadge brand="hopper" />}
           </div>

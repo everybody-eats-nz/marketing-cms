@@ -50,7 +50,7 @@ export function TeamGridBlock({ team }: Props) {
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="absolute inset-0 bg-gradient-to-br from-forest-300 to-forest-500" />
+                      <div className="absolute inset-0 bg-linear-to-br/srgb from-forest-300 to-forest-500" />
                     )}
                   </div>
                   <h3 className="display text-xl text-content font-medium">{m.name}</h3>

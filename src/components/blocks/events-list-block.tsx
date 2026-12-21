@@ -56,7 +56,7 @@ export function EventsListBlock({ block, events }: Props) {
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-gradient-to-br from-forest-300 to-forest-500" />
+                  <div className="absolute inset-0 bg-linear-to-br/srgb from-forest-300 to-forest-500" />
                 )}
               </div>
               <div className="flex-1 min-w-0 py-2">

@@ -97,7 +97,7 @@ Run `pnpm generate:types` to refresh [src/payload-types.ts](src/payload-types.ts
 
 **[STYLEGUIDE.md](STYLEGUIDE.md) is the canonical brand-system reference** — tokens, common colour pairings, typography rules, spacing/container conventions, and motion utilities. It pairs with the live `/styleguide` page ([src/app/(frontend)/styleguide/page.tsx](src/app/(frontend)/styleguide/page.tsx)); when they disagree, the live page wins. Read it before building or reviewing any UI.
 
-Tailwind 3 with a custom brand palette ([tailwind.config.ts](tailwind.config.ts)): `cream`, `forest`, `sun`, `clay`, `ink`. Display font is Fraunces — self-hosted via `next/font/local` from the same variable TTFs the original Webflow site uses (in `public/fonts/`, all four axes `SOFT`/`WONK`/`opsz`/`wght`). Body is Plus Jakarta Sans.
+Tailwind 4 with a custom brand palette. The theme stays in [tailwind.config.ts](tailwind.config.ts) (loaded via `@config` in [globals.css](src/app/(frontend)/globals.css)) because `brand-tokens.ts` is shared with `/styleguide`. The base layer there deliberately restores a few Tailwind 3 behaviours the design relies on; read its comments before removing them. Palette: `cream`, `forest`, `sun`, `clay`, `ink`. Display font is Fraunces — self-hosted via `next/font/local` from the same variable TTFs the original Webflow site uses (in `public/fonts/`, all four axes `SOFT`/`WONK`/`opsz`/`wght`). Body is Plus Jakarta Sans.
 
 Brand convention: wrap a word in `<em>` (or `*asterisks*` in CMS textareas that the renderer converts) to render the light editorial italic — see the `.display em` rule in [globals.css](src/app/(frontend)/globals.css), which matches the live Webflow site (`font-weight: 230`, defaults on every variation axis).
 
