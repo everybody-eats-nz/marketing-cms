@@ -62,7 +62,7 @@ export function EnquiryForm({ tone, enquiryTypes, successMessage, recipientEmail
   const labelCls = `block text-sm font-medium mb-2 ${
     isForest ? 'text-cream-50/80' : 'text-forest-700/80 dark:text-content/80'
   }`
-  const fieldCls = `w-full rounded-2xl px-4 py-3 text-sm transition focus:outline-none focus:ring-2 ${
+  const fieldCls = `w-full rounded-2xl px-4 py-3 text-sm transition focus:outline-hidden focus:ring-2 ${
     isForest
       ? 'bg-forest-600 text-cream-50 placeholder:text-cream-50/40 border border-cream-50/10 focus:ring-sun-200/60 focus:border-cream-50/30'
       : 'bg-cream-50 text-forest-700 placeholder:text-forest-600/40 border border-forest-500/15 focus:ring-forest-500/40 focus:border-forest-500/40 dark:bg-surface dark:text-content dark:border-line/20 dark:placeholder:text-muted/50'
@@ -209,8 +209,8 @@ export function EnquiryForm({ tone, enquiryTypes, successMessage, recipientEmail
               className={`${fieldCls} appearance-none pr-10 ${
                 selectedLocation === ''
                   ? isForest
-                    ? '!text-cream-50/40'
-                    : '!text-forest-600/40 dark:!text-muted/50'
+                    ? 'text-cream-50/40!'
+                    : 'text-forest-600/40! dark:text-muted/50!'
                   : ''
               }`}
               value={selectedLocation}

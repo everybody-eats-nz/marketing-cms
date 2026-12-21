@@ -175,7 +175,7 @@ function SectionBackdrop({
         size="hero"
         className={`object-cover ${opacity} ${position ?? ''}`}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-[var(--noir)] via-transparent to-[var(--noir)]" />
+      <div className="absolute inset-0 bg-linear-to-b/srgb from-[var(--noir)] via-transparent to-[var(--noir)]" />
     </div>
   )
 }
@@ -222,7 +222,7 @@ export function GalaNoirHeroBlock({
             className="gn-hero-photo object-cover"
           />
           <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_45%,transparent_35%,rgba(11,9,16,0.55)_78%,rgba(11,9,16,0.92)_100%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--noir)] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t/srgb from-[var(--noir)] to-transparent" />
         </div>
 
         {/* Top kicker row — mirrors the deck's cover furniture */}
@@ -508,7 +508,7 @@ export function GalaNoirPerformersBlock({ block }: { block: Block }) {
                       size="card"
                       className="object-cover"
                     />
-                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[rgba(11,9,16,0.92)] to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t/srgb from-[rgba(11,9,16,0.92)] to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 p-5">
                       <h3 className="gn-display text-2xl tracking-wide">{p.name}</h3>
                       <p className="gn-label gn-label--magenta mt-1">{p.role}</p>
@@ -837,7 +837,7 @@ export function GalaNoirInKindBlock({ block }: { block: Block }) {
       <section className="gn-section">
         <div className="gn-container">
           <Reveal>
-            <Heading text={b.heading} className="!text-[clamp(1.9rem,4vw,3rem)]" as="h3" />
+            <Heading text={b.heading} className="text-[clamp(1.9rem,4vw,3rem)]!" as="h3" />
             {b.body ? <p className="gn-body mt-5 max-w-2xl">{b.body}</p> : null}
           </Reveal>
           {benefits.length > 0 && (
@@ -893,7 +893,7 @@ export function GalaNoirQuotesBlock({ block }: { block: Block }) {
         </div>
         <div className="relative py-24 sm:py-32">
           <Reveal className="gn-container text-center text-white">
-            {b.eyebrow ? <p className="gn-label mb-4 !text-white/80">{b.eyebrow}</p> : null}
+            {b.eyebrow ? <p className="gn-label mb-4 text-white/80!">{b.eyebrow}</p> : null}
             {b.capsTitle ? (
               <h2 className="gn-display mx-auto max-w-4xl text-[clamp(2.8rem,7vw,6rem)] uppercase leading-[0.95] tracking-[0.04em]">
                 {b.capsTitle}
@@ -932,7 +932,7 @@ export function GalaNoirClosingBlock({ block }: { block: Block }) {
     // expose the cream body background as a gap between this dark page and the
     // (also dark) footer.
     <div className="gala-noir -mb-32">
-      <section id="contact" className="gn-section gn-grain overflow-hidden !pb-0">
+      <section id="contact" className="gn-section gn-grain overflow-hidden pb-0!">
         <div className="gn-container">
           <Reveal className="text-center">
             <Heading text={b.heading} />
@@ -942,7 +942,7 @@ export function GalaNoirClosingBlock({ block }: { block: Block }) {
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={mailto(galaEmail, 'Everybody Eats Gala')}
-                className="gn-btn gn-btn--gradient !min-h-12 !px-8 !text-base"
+                className="gn-btn gn-btn--gradient min-h-12! px-8! text-base!"
               >
                 <MailIcon className="h-5 w-5" />
                 {galaEmail}
@@ -952,7 +952,7 @@ export function GalaNoirClosingBlock({ block }: { block: Block }) {
                   href={b.secondaryCtaUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="gn-btn gn-btn--ghost !min-h-12 !px-8 !text-base"
+                  className="gn-btn gn-btn--ghost min-h-12! px-8! text-base!"
                 >
                   {b.secondaryCtaLabel}
                   <ArrowUpRightIcon />
@@ -996,7 +996,7 @@ function ClosingPhoto({
           size="hero"
           className={`object-cover ${position}`}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[var(--noir)] via-transparent to-[rgba(11,9,16,0.7)]" />
+        <div className="absolute inset-0 bg-linear-to-b/srgb from-[var(--noir)] via-transparent to-[rgba(11,9,16,0.7)]" />
       </div>
     </Reveal>
   )
@@ -1093,7 +1093,7 @@ export function GalaNoirGivingHeroBlock({
             className="gn-hero-photo object-cover"
           />
           <div className="absolute inset-0 bg-[radial-gradient(110%_80%_at_50%_42%,rgba(11,9,16,0.1)_30%,rgba(11,9,16,0.6)_75%,rgba(11,9,16,0.94)_100%)]" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[var(--noir)] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t/srgb from-[var(--noir)] to-transparent" />
         </div>
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 py-14 text-center sm:py-12">
@@ -1124,13 +1124,13 @@ export function GalaNoirGivingHeroBlock({
             style={{ animationDelay: '1s' }}
           >
             {showPrimary ? (
-              <a href="#monthly" className="gn-btn gn-btn--gradient !min-h-12 !px-7">
+              <a href="#monthly" className="gn-btn gn-btn--gradient min-h-12! px-7!">
                 {b.primaryCtaLabel}
                 <ArrowDownIcon />
               </a>
             ) : null}
             {b.secondaryCtaLabel && secondaryUrl ? (
-              <a href={secondaryUrl} className="gn-btn gn-btn--ghost !min-h-12 !px-7">
+              <a href={secondaryUrl} className="gn-btn gn-btn--ghost min-h-12! px-7!">
                 {b.secondaryCtaLabel}
               </a>
             ) : null}
@@ -1255,11 +1255,11 @@ export function GalaNoirGivingWaysBlock({ block }: { block: Block }) {
   const ways: { title: string; body?: string; email?: string; detail?: string }[] = b.ways || []
   return (
     <div className="gala-noir">
-      <section className="gn-section gn-grain overflow-hidden !pt-0">
+      <section className="gn-section gn-grain overflow-hidden pt-0!">
         <div className="gn-container relative">
           <Reveal>
             <Eyebrow>{b.eyebrow}</Eyebrow>
-            <Heading text={b.heading} className="!text-[clamp(1.9rem,4vw,3rem)]" />
+            <Heading text={b.heading} className="text-[clamp(1.9rem,4vw,3rem)]!" />
           </Reveal>
           <div className="mt-10 grid gap-px overflow-hidden rounded-md border border-[var(--hairline)] bg-[var(--hairline)] md:grid-cols-3">
             {ways.map((way, i) => (
@@ -1299,7 +1299,7 @@ export function GalaNoirGiveOnceBlock({ block }: { block: Block }) {
   return (
     // -mb-32 cancels the SiteFooter's `mt-32`, as on the closing block.
     <div className="gala-noir -mb-32">
-      <section className="gn-section gn-grain overflow-hidden !pb-0">
+      <section className="gn-section gn-grain overflow-hidden pb-0!">
         <div className="gn-container">
           <Reveal className="text-center">
             {b.heading ? (
@@ -1313,7 +1313,7 @@ export function GalaNoirGiveOnceBlock({ block }: { block: Block }) {
             {b.ctaLabel && ctaUrl ? (
               <a
                 href={ctaUrl}
-                className="gn-btn gn-btn--gradient mt-10 !min-h-12 !px-8 !text-base"
+                className="gn-btn gn-btn--gradient mt-10 min-h-12! px-8! text-base!"
               >
                 {b.ctaLabel}
                 <ArrowRightIcon />

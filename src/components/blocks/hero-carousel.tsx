@@ -110,7 +110,7 @@ export function HeroCarousel({ images }: { images: CycleImage[] }) {
   }
 
   const arrowClass =
-    'absolute top-1/2 z-30 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-forest-900/25 text-cream-50 opacity-0 backdrop-blur-sm transition-opacity duration-300 hover:bg-forest-900/40 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream-50/70 group-hover:opacity-100 motion-reduce:transition-none'
+    'absolute top-1/2 z-30 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-forest-900/25 text-cream-50 opacity-0 backdrop-blur-xs transition-opacity duration-300 hover:bg-forest-900/40 focus-visible:opacity-100 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-cream-50/70 group-hover:opacity-100 motion-reduce:transition-none'
 
   return (
     <>
@@ -162,7 +162,7 @@ export function HeroCarousel({ images }: { images: CycleImage[] }) {
             <Chevron dir="right" />
           </button>
 
-          <div className="absolute inset-x-0 bottom-4 z-30 flex justify-center drop-shadow-sm">
+          <div className="absolute inset-x-0 bottom-4 z-30 flex justify-center drop-shadow-xs">
             <div className="relative h-5 overflow-hidden" style={{ width: maskWidth }}>
               <div
                 className="absolute inset-y-0 left-0 transition-transform duration-500 ease-out motion-reduce:transition-none"
@@ -179,7 +179,7 @@ export function HeroCarousel({ images }: { images: CycleImage[] }) {
                       onClick={() => goToStep(k)}
                       aria-label={`Show photo ${mod(k, len) + 1}`}
                       aria-current={isActive}
-                      className="absolute top-1/2 grid -translate-y-1/2 place-items-center focus-visible:outline-none"
+                      className="absolute top-1/2 grid -translate-y-1/2 place-items-center focus-visible:outline-hidden"
                       style={{ left: k * DOT_STEP, width: DOT_STEP, height: 20 }}
                     >
                       {isActive ? (

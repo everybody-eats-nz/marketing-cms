@@ -61,7 +61,7 @@ export function DownloadsBlock({ block }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 download={file.filename}
-                className="group grain flex items-start gap-5 h-full rounded-[1.75rem] bg-surface-2 p-7 sm:p-8 transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                className="group grain flex items-start gap-5 h-full rounded-[1.75rem] bg-surface-2 p-7 sm:p-8 transition-colors hover:bg-surface-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               >
                 <span
                   className="mt-0.5 shrink-0 grid place-items-center size-12 rounded-2xl bg-forest-700 text-cream-50"

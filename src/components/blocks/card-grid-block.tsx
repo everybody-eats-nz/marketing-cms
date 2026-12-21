@@ -61,7 +61,7 @@ export function CardGridBlock({ block }: Props) {
       target="_blank"
       rel="noopener noreferrer"
       download={download.filename}
-      className="group grain mb-6 flex items-center gap-5 rounded-[1.75rem] bg-surface-2 p-6 sm:px-8 transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      className="group grain mb-6 flex items-center gap-5 rounded-[1.75rem] bg-surface-2 p-6 sm:px-8 transition-colors hover:bg-surface-3 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-forest-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
     >
       <span
         className="shrink-0 grid place-items-center size-12 rounded-2xl bg-forest-700 text-cream-50"

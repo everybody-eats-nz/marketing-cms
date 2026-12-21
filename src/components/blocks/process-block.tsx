@@ -38,7 +38,7 @@ export function ProcessBlock({ block }: Props) {
           {items.map((s, i) => (
             <li
               key={i}
-              className="group grid grid-cols-[auto,1fr] gap-x-6 sm:gap-x-10 gap-y-3 border-b border-line/15 py-10 sm:py-14"
+              className="group grid grid-cols-[auto_1fr] gap-x-6 sm:gap-x-10 gap-y-3 border-b border-line/15 py-10 sm:py-14"
             >
               <span
                 className="display text-5xl sm:text-7xl font-light leading-none text-content/15 transition-colors duration-300 group-hover:text-sun-200"

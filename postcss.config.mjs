@@ -1,7 +1,8 @@
 const config = {
   plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
+    // Tailwind 4 handles imports and vendor prefixing itself, so there is no
+    // separate autoprefixer step.
+    '@tailwindcss/postcss': {},
   },
 }
 

@@ -125,7 +125,7 @@ export function MobileMenu({ primary, secondary, actions = [] }: Props) {
           type="button"
           onClick={() => setOpen(false)}
           aria-label="Close menu"
-          className="relative w-10 h-10 grid place-items-center rounded-full border border-cream-50/30 hover:bg-cream-50/10 backdrop-blur-sm"
+          className="relative w-10 h-10 grid place-items-center rounded-full border border-cream-50/30 hover:bg-cream-50/10 backdrop-blur-xs"
         >
           <span className="absolute inset-x-2 top-1/2 h-[1.5px] bg-cream-50 rotate-45" />
           <span className="absolute inset-x-2 top-1/2 h-[1.5px] bg-cream-50 -rotate-45" />

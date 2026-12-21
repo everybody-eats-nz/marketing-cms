@@ -90,7 +90,7 @@ export function NewsletterForm() {
                   type="checkbox"
                   checked={checked}
                   onChange={() => toggleList(option.key)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded accent-forest-500 dark:accent-forest-300"
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded-sm accent-forest-500 dark:accent-forest-300"
                 />
                 <span>
                   <span className="block text-sm font-semibold text-content">{option.label}</span>
@@ -114,7 +114,7 @@ export function NewsletterForm() {
             onChange={(e) => setEmail(e.target.value)}
             maxLength={254}
             placeholder="you@example.com"
-            className="w-full bg-surface border border-line/20 rounded-pill px-5 py-3.5 text-content placeholder-muted/50 focus:outline-none focus:border-line"
+            className="w-full bg-surface border border-line/20 rounded-pill px-5 py-3.5 text-content placeholder-muted/50 focus:outline-hidden focus:border-line"
           />
         </label>
         <button

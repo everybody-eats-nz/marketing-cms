@@ -118,7 +118,7 @@ export function DatePicker({ name, id, tone, fieldClassName, placeholder = 'Sele
 
   const dayCls = (disabled: boolean, selected: boolean, isToday: boolean) => {
     const base =
-      'flex h-9 items-center justify-center rounded-lg text-sm transition-colors focus:outline-none focus:ring-2 ' +
+      'flex h-9 items-center justify-center rounded-lg text-sm transition-colors focus:outline-hidden focus:ring-2 ' +
       (isForest ? 'focus:ring-sun-200/60' : 'focus:ring-forest-500/40')
     if (disabled) return `${base} opacity-25 cursor-not-allowed`
     if (selected)

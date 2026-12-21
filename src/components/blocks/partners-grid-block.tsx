@@ -178,7 +178,7 @@ function MajorCard({ partner }: { partner: Partner }) {
         href={partner.url}
         target="_blank"
         rel="noreferrer"
-        className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500/40 focus-visible:ring-offset-2"
+        className="block rounded-2xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-forest-500/40 focus-visible:ring-offset-2"
         title={partner.name}
       >
         {inner}
@@ -215,7 +215,7 @@ function SupportingCard({ partner }: { partner: Partner }) {
         href={partner.url}
         target="_blank"
         rel="noreferrer"
-        className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500/40 focus-visible:ring-offset-2"
+        className="block rounded-xl focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-forest-500/40 focus-visible:ring-offset-2"
         title={partner.name}
       >
         {inner}

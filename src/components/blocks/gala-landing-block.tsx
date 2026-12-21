@@ -140,8 +140,8 @@ export function GalaLandingBlock({ block }: { block: Block }) {
           size="hero"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-forest-700 via-forest-700/85 to-forest-700/55" />
-        <div className="absolute inset-0 bg-gradient-to-r from-forest-700/80 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t/srgb from-forest-700 via-forest-700/85 to-forest-700/55" />
+        <div className="absolute inset-0 bg-linear-to-r/srgb from-forest-700/80 to-transparent" />
 
         <div className="relative container-wide pt-20 pb-20 sm:pt-28 sm:pb-28 lg:pt-32 lg:pb-32">
           <div className="max-w-3xl">
@@ -307,7 +307,7 @@ export function GalaLandingBlock({ block }: { block: Block }) {
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-forest-700/90 to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t/srgb from-forest-700/90 to-transparent" />
                   <div className="absolute inset-x-0 bottom-0 p-5">
                     <h3 className="display text-2xl font-medium">{p.name}</h3>
                     <p className="text-xs uppercase tracking-[0.18em] text-sun-200 mt-1">{p.role}</p>

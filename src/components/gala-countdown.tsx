@@ -57,7 +57,7 @@ export function GalaCountdown({ target }: { target?: string | null }) {
       {UNITS.map(([key, label]) => (
         <div
           key={key}
-          className="min-w-[3.75rem] sm:min-w-[4.5rem] rounded-2xl bg-cream-50/10 border border-cream-50/15 backdrop-blur-sm px-3 py-2.5 text-center"
+          className="min-w-[3.75rem] sm:min-w-[4.5rem] rounded-2xl bg-cream-50/10 border border-cream-50/15 backdrop-blur-xs px-3 py-2.5 text-center"
         >
           <div className="display text-2xl sm:text-3xl font-light tabular-nums text-sun-200 leading-none">
             {time ? String(time[key]).padStart(2, '0') : '––'}

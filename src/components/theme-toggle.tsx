@@ -30,7 +30,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
       className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full
         border border-line/20 text-content/80 transition-colors duration-200
         hover:bg-content/5 hover:text-content
-        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-300 ${className}`}
+        focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-sun-300 ${className}`}
     >
       {/* Sun — shown in dark mode (tap to go light) */}
       <svg

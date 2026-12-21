@@ -113,7 +113,7 @@ The newsletter pattern is the canonical input style: pill-shaped, transparent in
 
 ```tsx
 <form className="flex items-center gap-2 bg-cream-100 rounded-pill p-1.5 border border-forest-500/10">
-  <input type="email" className="flex-1 bg-transparent px-5 py-2 text-sm placeholder:text-forest-600/40 text-forest-700 focus:outline-none" />
+  <input type="email" className="flex-1 bg-transparent px-5 py-2 text-sm placeholder:text-forest-600/40 text-forest-700 focus:outline-hidden" />
   <button className="btn-primary text-xs px-5 py-2">Sign up</button>
 </form>
 ```

@@ -223,7 +223,7 @@ export function CommunalTable({ years }: { years: ImpactStoryYear[] }) {
             onClick={play}
             className="font-mono text-xs uppercase tracking-[0.12em] rounded-pill px-5 py-2.5
                        border border-cream-50/25 text-cream-50 transition-colors duration-200
-                       hover:border-sun-200 hover:bg-cream-50/5 focus-visible:outline-none
+                       hover:border-sun-200 hover:bg-cream-50/5 focus-visible:outline-hidden
                        focus-visible:ring-2 focus-visible:ring-sun-200 focus-visible:ring-offset-2
                        focus-visible:ring-offset-forest-700"
             aria-label={playing ? 'Pause' : 'Play through the years'}

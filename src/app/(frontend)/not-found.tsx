@@ -51,7 +51,7 @@ export default function NotFound() {
                 <li key={d.href} className="border-b border-line/15">
                   <Link
                     href={d.href}
-                    className="group flex items-center justify-between gap-6 py-4 sm:py-5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-500 dark:focus-visible:ring-sun-200 focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
+                    className="group flex items-center justify-between gap-6 py-4 sm:py-5 rounded-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-forest-500 dark:focus-visible:ring-sun-200 focus-visible:ring-offset-4 focus-visible:ring-offset-surface"
                   >
                     <span className="min-w-0">
                       <span className="display block text-2xl sm:text-3xl font-light text-content">

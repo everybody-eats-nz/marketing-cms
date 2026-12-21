@@ -310,7 +310,7 @@ export function DonateForm({
             setCustom(e.target.value)
             setError(null)
           }}
-          className="w-full bg-transparent text-lg outline-none placeholder:text-muted/70"
+          className="w-full bg-transparent text-lg outline-hidden placeholder:text-muted/70"
         />
       </label>
 
@@ -321,7 +321,7 @@ export function DonateForm({
         placeholder={copy.emailPlaceholder}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="mt-3 w-full rounded-2xl border border-line/25 px-4 py-3 text-base outline-none focus:border-forest-500 transition-colors placeholder:text-muted/70"
+        className="mt-3 w-full rounded-2xl border border-line/25 bg-[field] px-4 py-3 text-base outline-hidden focus:border-forest-500 transition-colors placeholder:text-muted/70"
       />
 
       {error && <p className="mt-4 text-sm text-clay-300">{error}</p>}
