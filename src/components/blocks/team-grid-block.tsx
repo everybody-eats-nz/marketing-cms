@@ -56,7 +56,7 @@ export function TeamGridBlock({ team }: Props) {
                   <h3 className="display text-xl text-content font-medium">{m.name}</h3>
                   {m.jobTitle && <p className="text-sm text-muted/85 mt-1">{m.jobTitle}</p>}
                   {m.bioSummary && (
-                    <p className="mt-4 text-sm text-content/75 leading-relaxed line-clamp-4">
+                    <p className="mt-4 text-sm text-content/75 leading-relaxed">
                       {m.bioSummary}
                     </p>
                   )}
