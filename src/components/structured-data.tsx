@@ -124,6 +124,17 @@ export function buildFaqPage(faqs: any[]): Record<string, any> | null {
   }
 }
 
+/**
+ * The picture that stands for an event: its own image, or the photo of the
+ * venue hosting it when the editor hasn't added one. The event page shows this
+ * same picture, so the structured data always matches what visitors see.
+ */
+export function eventImage(ev: any): any {
+  if (mediaUrl(ev?.image)) return ev.image
+  const venuePhoto = typeof ev?.location === 'object' ? ev.location?.heroImage : null
+  return mediaUrl(venuePhoto) ? venuePhoto : null
+}
+
 /** Event node for an event detail page. */
 export function buildEvent(ev: any): Record<string, any> {
   const data: Record<string, any> = {
@@ -136,7 +147,7 @@ export function buildEvent(ev: any): Record<string, any> {
   }
   if (ev.date) data.startDate = ev.date
   if (ev.shortDescription) data.description = ev.shortDescription
-  const image = mediaUrl(ev.image, 'feature')
+  const image = mediaUrl(eventImage(ev), 'feature')
   if (image) data.image = image
   const loc = typeof ev.location === 'object' ? ev.location : null
   if (loc) {

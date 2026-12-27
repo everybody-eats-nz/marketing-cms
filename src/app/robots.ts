@@ -10,7 +10,15 @@ export default function robots(): MetadataRoute.Robots {
     return { rules: [{ userAgent: '*', disallow: '/' }] }
   }
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/api/'] }],
+    // CMS images are served from /api/media/file/. Google only uses images it
+    // can crawl, so they are opened up here; the longer rule wins over /api/.
+    rules: [
+      {
+        userAgent: '*',
+        allow: ['/', '/api/media/file/'],
+        disallow: ['/admin', '/api/'],
+      },
+    ],
     sitemap: absoluteUrl('/sitemap.xml'),
     host: absoluteUrl('/').replace(/\/$/, ''),
   }

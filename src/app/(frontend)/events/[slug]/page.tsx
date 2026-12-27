@@ -4,7 +4,7 @@ import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
 import { NOT_FOUND_METADATA, pageMetadata } from '@/lib/seo'
-import { JsonLd, buildEvent, buildBreadcrumbs } from '@/components/structured-data'
+import { JsonLd, buildEvent, buildBreadcrumbs, eventImage } from '@/components/structured-data'
 import { PayloadImage } from '@/components/payload-image'
 import { RichText } from '@/components/rich-text'
 import { formatEventDate } from '@/lib/event-dates'
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return pageMetadata({
     title: ev.name,
     description: ev.shortDescription,
-    image: ev.image,
+    image: eventImage(ev),
     noindex: ev.seo?.noindex,
     path: `/events/${ev.slug}`,
     type: 'article',
@@ -50,6 +50,7 @@ export default async function EventPage({ params }: Params) {
   if (!ev) notFound()
 
   const date = ev.date ? new Date(ev.date) : null
+  const image = eventImage(ev)
 
   return (
     <>
@@ -72,9 +73,9 @@ export default async function EventPage({ params }: Params) {
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-7">
             <div className="relative aspect-[5/4] rounded-[2.5rem] overflow-hidden bg-surface-3 shadow-xl">
-              {ev.image && (
+              {image && (
                 <PayloadImage
-                  media={ev.image}
+                  media={image}
                   size="hero"
                   fill
                   sizes="(max-width: 1024px) 100vw, 60vw"
